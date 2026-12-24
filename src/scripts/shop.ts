@@ -89,7 +89,22 @@ function renderBag() {
     row.querySelectorAll('a').forEach((link) => (link.href = p.path));
     el<HTMLImageElement>('img', row).src = p.image;
     el('.name', row).textContent = p.name;
-    el('small', row).textContent = 'Size: ' + line.size;
+    el<HTMLImageElement>('img', row).alt = p.name;
+    const sizes = el<HTMLSelectElement>('select', row);
+    sizes.setAttribute('aria-label', 'Size for ' + p.name);
+    sizes.replaceChildren(...p.sizes.map((size) => new Option(size, size, false, size === line.size)));
+    sizes.onchange = () => {
+      const existing = cart.find(
+        (item) => item.id === p.id && item.size === sizes.value && item !== line,
+      );
+      if (existing) {
+        existing.qty += line.qty;
+        cart.splice(index, 1);
+      } else line.size = sizes.value;
+      record('cart', cart);
+      renderBag();
+      lines.children[cart.indexOf(existing || line)]?.querySelector('select')?.focus();
+    };
     el('span', row).textContent = String(line.qty);
     el('b', row).textContent = money(amount);
     row.querySelectorAll('button').forEach((b) => {
@@ -121,19 +136,49 @@ function renderBag() {
   );
   el<HTMLAnchorElement>('#checkout').href = whatsapp(message.join('\n'));
 }
-document.querySelector<HTMLFormElement>('#purchase')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const form = e.currentTarget as HTMLFormElement;
-  const size = String(new FormData(form).get('size'));
-  const id = form.dataset.product!;
-  if (!byId(id)?.sizes.includes(size)) return;
-  const line = cart.find((item) => item.id === id && item.size === size);
-  if (line) line.qty++;
-  else cart.push({ id, size, qty: 1 });
-  record('cart', cart);
-  renderBag();
-  bag.showModal();
-});
+const quick = el<HTMLDialogElement>('#quick');
+const quickForm = el<HTMLFormElement>('#quick-form');
+all('[data-quick]').forEach(
+  (button) =>
+    (button.onclick = () => {
+      const p = byId(button.dataset.quick!)!;
+      quickForm.dataset.product = p.id;
+      el('#quick-name').textContent = p.name;
+      el('#quick-price').textContent = money(p.price);
+      el<HTMLAnchorElement>('#quick-details').href = p.path;
+      el<HTMLImageElement>('img', quick).src = p.image;
+      el('#quick-sizes').replaceChildren(
+        ...p.sizes.map((size) => {
+          const label = document.createElement('label');
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'size';
+          input.required = true;
+          input.value = size;
+          input.checked = size === 'One size';
+          label.append(input, size);
+          return label;
+        }),
+      );
+      quick.showModal();
+    }),
+);
+document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) =>
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const size = String(new FormData(form).get('size'));
+    const id = form.dataset.product!;
+    if (!byId(id)?.sizes.includes(size)) return;
+    const line = cart.find((item) => item.id === id && item.size === size);
+    if (line) line.qty++;
+    else cart.push({ id, size, qty: 1 });
+    record('cart', cart);
+    renderBag();
+    if (quick.open) quick.close();
+    bag.showModal();
+  }),
+);
 function restore() {
   saved = stored('saved').filter((id) => byId(id));
   cart = stored('cart').filter(

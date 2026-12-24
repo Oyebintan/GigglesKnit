@@ -106,12 +106,12 @@ test('hero, motion pause, size validation, bag persistence and WhatsApp checkout
   await p.locator('#purchase button[type=submit]').click();
   assert.equal(await p.locator('#bag').isVisible(), false);
   await p.locator('input[value=M]').check();
-  await p.getByText('Add to bag').click();
+  await p.locator('#purchase').getByText('Add to bag').click();
   await p.locator('[data-change="1"]').click();
   assert.equal(await p.locator('#amount').textContent(), '₦130,000');
   await p.keyboard.press('Escape');
   await p.goto(base + '/products/ruby-beanie/');
-  await p.getByText('Add to bag').click();
+  await p.locator('#purchase').getByText('Add to bag').click();
   await p.reload();
   await p.locator('[data-open=bag]').click();
   const checkout = new URL(await p.locator('#checkout').getAttribute('href'));
@@ -177,5 +177,27 @@ test('dark mode persists when shopping and can be turned off', async () => {
   await button.click();
   await p.reload();
   assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
+  await p.close();
+});
+test('true black surfaces, quick add and size changes in the bag', async () => {
+  const p = await pageAt(390, '/shop/');
+  await p.locator('#theme-toggle').click();
+  for (const tag of ['html', 'header', 'footer']) {
+    assert.equal(
+      await p.locator(tag).evaluate((e) => getComputedStyle(e).backgroundColor),
+      'rgb(0, 0, 0)',
+    );
+  }
+  for (const size of ['S', 'M']) {
+    await p.locator('[data-quick="daisy-set"]').click();
+    await p.locator('#quick input[value=' + size + ']').check();
+    await p.locator('#quick button[type=submit]').click();
+    await p.keyboard.press('Escape');
+  }
+  await p.locator('[data-open=bag]').click();
+  await p.locator('#lines select').first().selectOption('M');
+  assert.equal(await p.locator('#lines .line').count(), 1);
+  const link = new URL(await p.locator('#checkout').getAttribute('href'));
+  assert.match(link.searchParams.get('text'), /2 × Daisy Crochet Set \(M\) — ₦130,000/);
   await p.close();
 });

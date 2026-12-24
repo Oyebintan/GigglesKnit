@@ -188,9 +188,14 @@ summary,
   color: #ffdec3;
   margin: 0 6px;
 }
+html {
+  scroll-padding-top: 110px;
+}
 header {
-  border-bottom: 1px solid #2d1b120d;
-  position: relative;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
   z-index: 3;
 }
 .bar {
@@ -788,20 +793,28 @@ html[data-theme='dark'] #theme-toggle svg:first-child {
 }
 html[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #1a1318;
-  --ink: #fff6f1;
+  --paper: #000000;
+  --ink: #fafafa;
   --wine: #ffabc2;
-  --line: #533b48;
-  --soft: #38242e;
-  --selected: #502937;
-  --muted: #dfcbd1;
+  --line: #343434;
+  --soft: #111111;
+  --selected: #292929;
+  --muted: #ccc;
   --berry: linear-gradient(108deg, #a3224a, #bd345b 70%, #cb4356);
 }
 html[data-theme='dark'] .brand img {
   filter: brightness(0) saturate(100%) invert(82%) sepia(22%) saturate(1237%) hue-rotate(294deg);
 }
 html[data-theme='dark'] :is(footer, .intro:not(.wrap)) {
-  background: linear-gradient(115deg, #30202b, #3d2330);
+  background: var(--paper);
+}
+html[data-theme='dark'] .notice {
+  background: #000;
+  border-bottom: 1px solid var(--line);
+  color: var(--wine);
+}
+html[data-theme='dark'] .intro:not(.wrap) {
+  border: 1px solid var(--line);
 }
 html[data-theme='dark'] :is(.copyright, header) {
   border-color: var(--line);
@@ -846,5 +859,154 @@ html[data-theme='dark'] :focus-visible {
 @media (max-width: 355px) {
   .bar .brand img {
     display: none;
+  }
+}
+.quick-add {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: var(--wine);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  transition: background 0.2s;
+}
+.quick-add:hover {
+  background: var(--line);
+}
+.card h3 {
+  margin-bottom: 10px;
+}
+.card a > span {
+  display: block;
+  min-height: 22px;
+}
+#quick {
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  width: min(92%, 455px);
+}
+#quick .pane {
+  min-height: 0;
+}
+#quick .eyebrow {
+  margin: 0;
+}
+#quick .between:first-child {
+  margin-bottom: 14px;
+}
+.quick-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.quick-item img {
+  border-radius: 10px;
+}
+#quick-name {
+  font-size: clamp(24px, 5vw, 32px);
+}
+#quick-price {
+  margin-top: 10px;
+  color: var(--wine);
+  font-weight: 600;
+}
+#quick-details {
+  margin: 16px auto 0;
+}
+#quick-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 24px;
+}
+#quick-sizes label {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 44px;
+  text-align: center;
+  font-size: 14px;
+  padding: 12px;
+}
+#quick-sizes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+#quick-sizes label:has(:checked) {
+  border-color: var(--wine);
+  color: var(--wine);
+  background: var(--selected, #fff0f3);
+}
+#quick-sizes label:focus-within {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+#lines select {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 4px;
+  font-weight: 600;
+}
+#bag .pane > div:first-child {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 1;
+}
+#bag .pane {
+  background: inherit;
+  padding-top: 0;
+}
+#bag .pane > div:first-child {
+  padding: 20px 0 10px;
+  margin-bottom: 0;
+}
+@media (max-width: 760px) {
+  #quick {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+  }
+  .quick-add {
+    width: 30px;
+    height: 30px;
+    bottom: -3px;
+  }
+  .card h3 {
+    margin-bottom: 8px;
+  }
+}
+.card > a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.card a > span {
+  margin-top: auto;
+}
+@media (max-width: 760px) {
+  .quick-add::after,
+  .card .save::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+  html {
+    scroll-padding-top: 72px;
   }
 }

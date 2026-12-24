@@ -569,17 +569,10 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
   }
 
   :global(html[data-theme='dark']) .hero {
-    background: linear-gradient(130deg, #311e2a, #1d141a);
+    background: var(--paper);
   }
   :global(html[data-theme='dark']) .campaign:after {
-    background: linear-gradient(
-      90deg,
-      #1a1119fa 0%,
-      #291921ed 26%,
-      #26161ed9 38%,
-      #29172336 57%,
-      transparent 78%
-    );
+    background: linear-gradient(90deg, #000 0%, #000 28%, #000e 38%, #0002 57%, transparent 78%);
   }
   :global(html[data-theme='dark']) .copy em {
     background-image: linear-gradient(105deg, #ffb6ce, #ff839e);
@@ -588,7 +581,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     color: #ff92b1;
   }
   :global(html[data-theme='dark']) :is(.ribbon, .note) {
-    background: linear-gradient(100deg, #33202e, #432331);
+    background: var(--paper);
     border-color: var(--line);
   }
   :global(html[data-theme='dark']) .track svg {
@@ -596,7 +589,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
   }
   @media (max-width: 760px) {
     :global(html[data-theme='dark']) .campaign:after {
-      background: linear-gradient(#26151e26, transparent 55%);
+      background: linear-gradient(#0003, transparent 55%);
     }
   }
 </style>

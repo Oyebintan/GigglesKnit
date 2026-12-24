@@ -256,6 +256,37 @@ const support = [
         </div>
       </div>
     </dialog>
+    <dialog id="quick" aria-labelledby="quick-name">
+      <form class="pane" id="quick-form">
+        <div class="between">
+          <span class="eyebrow">Quick add</span>
+          <button type="button" data-close aria-label="Close quick add">
+            <X />
+          </button>
+        </div>
+        <div class="quick-item">
+          <img alt="" width="96" height="120" />
+          <div>
+            <h2 id="quick-name"></h2>
+            <p id="quick-price"></p>
+          </div>
+        </div>
+        <div class="between">
+          <strong>Choose size</strong>
+          <a class="under" href={local('/size-guide/')}>
+            Size guide
+          </a>
+        </div>
+        <div id="quick-sizes" role="group" aria-label="Choose size"></div>
+        <button class="cta" type="submit">
+          <ShoppingBag size={19} />
+          Add to bag
+        </button>
+        <a id="quick-details" class="under">
+          View product details <ArrowRight size={16} />
+        </a>
+      </form>
+    </dialog>
     <template id="cart-line">
       <div class="line">
         <a>
@@ -263,7 +294,9 @@ const support = [
         </a>
         <div>
           <a class="name"></a>
-          <small></small>
+          <small>
+            Size <select></select>
+          </small>
           <div class="between">
             <div class="qty">
               <button data-change="-1" aria-label="Decrease quantity">

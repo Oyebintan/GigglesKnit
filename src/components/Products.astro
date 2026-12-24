@@ -1,5 +1,5 @@
 ---
-import { Heart } from '@lucide/astro';
+import { Heart, Plus } from '@lucide/astro';
 import { money, type Product } from '../catalog';
 interface Props {
   items: Product[];
@@ -24,6 +24,15 @@ const { items, eager } = Astro.props;
         <h3>{p.name}</h3>
         <span>{money(p.price)}</span>
       </a>
+      <button
+        class="quick-add"
+        data-quick={p.id}
+        aria-label={'Quick add ' + p.name}
+        aria-haspopup="dialog"
+        title="Quick add"
+      >
+        <Plus size={18} />
+      </button>
       <button class="save" data-save={p.id} aria-label={'Save ' + p.name} aria-pressed="false">
         <Heart size={19} />
       </button>
