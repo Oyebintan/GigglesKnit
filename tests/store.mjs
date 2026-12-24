@@ -47,7 +47,12 @@ before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   baseURL = 'http://127.0.0.1:' + server.address().port;
   const executablePath =
-    process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+    process.env.CHROMIUM_PATH ||
+    [
+      chromium.executablePath(),
+      '/usr/bin/chromium',
+      'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    ].find((path) => existsSync(path));
   browser = await chromium.launch({ executablePath });
 });
 after(async () => {
@@ -100,16 +105,16 @@ test('every sitemap page has accessible HTML, local links, metadata and structur
   assert.equal(sitemap.match(/<image:loc>/g)?.length, items.length);
 });
 test(
-  'hero, motion pause, size validation, bag persistence and WhatsApp checkout',
+  'hero, size validation, bag persistence and WhatsApp checkout',
   { skip: !has('daisy-set') || !has('ruby-beanie') },
   async () => {
     const p = await pageAt(1280, '/', 'no-preference');
-    await p.locator('[data-motion]').click();
     assert.equal(
-      await p.locator('.campaign img').evaluate((e) => getComputedStyle(e).animationPlayState),
-      'paused',
+      await p.evaluate(() =>
+        document.getAnimations().some((a) => a.effect?.getTiming().iterations === Infinity),
+      ),
+      false,
     );
-    await p.locator('[data-motion]').click();
     await p.locator('.hotspot').first().click();
     await p.locator('#purchase button[type=submit]').click();
     assert.equal(await p.locator('#bag').isVisible(), false);
@@ -168,15 +173,28 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
     await p.locator('.card').first().getAttribute('data-price'),
     String(Math.max(...pricesInStore)),
   );
-  await p.locator('.filters a[href$="/collections/' + items[0].fit + '/"]').click();
+  await p.locator('.filters a[href*="/collections/' + items[0].fit + '/"]').click();
   assert.equal(await p.locator('.card').count(), items.filter((p) => p.fit === items[0].fit).length);
+  assert.equal(await p.locator('#sort').inputValue(), '-1');
+  await p.reload();
+  assert.equal(await p.locator('#sort').inputValue(), '-1');
+  await p.selectOption('#sort', '0');
+  assert.equal(new URL(p.url()).search, '');
   await p.close();
 });
 test('no horizontal page overflow at narrow, tablet and desktop widths', async () => {
   const p = await pageAt(320);
-  for (const path of ['/', '/shop/', '/products/' + items[0].id + '/', '/help/']) {
+  for (const path of [
+    '/',
+    '/shop/',
+    '/products/' + items[0].id + '/',
+    '/help/',
+    '/wishlist/',
+    ...Array.from(groups, (key) => '/collections/' + key + '/'),
+  ]) {
     await p.goto(base + path);
     await p.evaluate(() => document.fonts.ready);
+    if (path.startsWith('/collections/')) await p.selectOption('#sort', '1');
     for (const width of [320, 390, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 850 });
       assert(
@@ -225,3 +243,48 @@ test(
     await p.close();
   },
 );
+
+test('size help preserves the selected size in quick add and product details', async () => {
+  const p = await pageAt(320, '/shop/');
+  await p.locator('.quick-add').first().click();
+  for (const form of ['#quick', '#purchase']) {
+    if (form === '#purchase') await p.goto(base + '/products/' + items[0].id + '/');
+    const root = p.locator(form);
+    const size = root.locator('[value=Custom]');
+    await size.check();
+    assert(await root.locator('.custom').isVisible());
+    const guide = root.locator('[data-open=sizing]');
+    await guide.click();
+    assert(await p.locator('#sizing').isVisible());
+    await p.keyboard.press('Escape');
+    assert(await guide.evaluate((el) => el === document.activeElement));
+    assert(await size.isChecked());
+    await root.locator('button[type=submit]').click();
+    assert.equal(await p.locator('#lines select').inputValue(), 'Custom');
+    assert(await p.locator('#bag').evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await p.keyboard.press('Escape');
+  }
+  await p.close();
+});
+
+test('search recovers from no results and suggests actual arrivals', async () => {
+  const p = await pageAt(390);
+  await p.locator('[data-open=search]').click();
+  const input = p.locator('#search input');
+  await input.fill('nonexistent-item-123456');
+  assert(await p.locator('#no-results').isVisible());
+  await p.locator('#clear-search').click();
+  assert.equal(await input.inputValue(), '');
+  assert(await input.evaluate((el) => el === document.activeElement));
+  const arrivals = items.filter((item) => item.fresh);
+  const expected = (arrivals.length ? arrivals : items).slice(0, 4);
+  assert.deepEqual(
+    await p.locator('#results a').evaluateAll((links) => links.map((link) => link.pathname)),
+    expected.map((item) => base + '/products/' + item.id + '/'),
+  );
+  if (has('dune-shirt')) {
+    await input.fill('Men’s striped shirts');
+    assert(await p.locator('#results a[href$="/dune-shirt/"]').isVisible());
+  }
+  await p.close();
+});

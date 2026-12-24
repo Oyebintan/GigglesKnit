@@ -15,6 +15,7 @@ const [name, description] = category
       'Browse handmade knitwear and crochet clothing in Nigeria. Shop tops, shirts, bikinis, dresses, sets and hats.',
     ];
 const items = category ? selection(category) : products;
+const visibleItems = items.length ? items : products;
 const urls = [
   ['Shop all', '/shop/'],
   ...categories
@@ -40,26 +41,16 @@ const schema = [
   description={description}
   image={items[0]?.image}
   noindex={!items.length}
-  schema={schema}
+  schema={items.length ? schema : []}
 >
   <section class="wrap section">
-    <div class="intro">
-      <h1>{name}</h1>
-      <p>
-        {items.length
-          ? description
-          : 'No pieces in this collection right now. Browse all available designs below.'}
-      </p>
-    </div>
-    <div class="filters">
-      {urls.map(([label, path]) => (
-        <a href={local(path)} aria-current={Astro.url.pathname === local(path) ? 'page' : undefined}>
-          {label}
-        </a>
-      ))}
-    </div>
-    <div class="between tools">
-      <span>{items.length} pieces</span>
+    <div class="between">
+      <div class="row title">
+        <h1>{name}</h1>
+        <span>
+          {items.length} {items.length === 1 ? 'piece' : 'pieces'}
+        </span>
+      </div>
       <label class="row">
         <ArrowDownUp size={16} />
         <select id="sort" aria-label="Sort products">
@@ -69,71 +60,129 @@ const schema = [
         </select>
       </label>
     </div>
-    <Products items={items} eager />
+    <div class="filters" role="navigation" aria-label="Collections">
+      {urls.map(([label, path]) => (
+        <a href={local(path)} aria-current={Astro.url.pathname === local(path) ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </div>
+    {!items.length && <p>This collection is empty. Showing all {products.length} available designs.</p>}
+    <Products items={visibleItems} eager />
   </section>
 </Layout>
 <script>
   const sort = document.querySelector<HTMLSelectElement>('#sort')!;
   const grid = document.querySelector<HTMLElement>('.products')!;
   const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const current = filters.querySelector<HTMLElement>('[aria-current]');
+  if (current) filters.scrollLeft = current.offsetLeft + (current.offsetWidth - filters.clientWidth) / 2;
+
   function reorder() {
     const order = Number(sort.value);
     grid.append(
       ...cards.slice().sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * order),
     );
+    for (const link of filters.querySelectorAll('a')) link.search = order ? '?sort=' + order : '';
   }
-  sort.onchange = reorder;
-  window.addEventListener('pageshow', reorder);
+  function restoreSort() {
+    const value = new URLSearchParams(location.search).get('sort');
+    sort.value = value === '1' || value === '-1' ? value : '0';
+    reorder();
+  }
+  sort.onchange = () => {
+    const url = new URL(location.href);
+    if (sort.value === '0') url.searchParams.delete('sort');
+    else url.searchParams.set('sort', sort.value);
+    history.replaceState(history.state, '', url);
+    reorder();
+  };
+  restoreSort();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restoreSort();
+  });
 </script>
 <style>
   .section {
-    padding-top: clamp(18px, 2.5vw, 48px);
+    padding-top: clamp(24px, 3vw, 56px);
   }
-  .intro {
-    margin-bottom: 26px;
-  }
-  .intro p {
-    margin-top: 10px;
-  }
-  .filters {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
+  .title {
+    align-items: baseline;
     flex-wrap: wrap;
+    gap: 4px 16px;
   }
-  .filters a {
-    border-radius: 28px;
-    padding: 10px 20px;
-    border: 1px solid #dacbbf;
+  .title span {
+    color: var(--muted);
     font-size: 15px;
   }
-  .filters a[aria-current],
+  .filters {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 24px 0 30px;
+  }
+  .filters a {
+    border-radius: 24px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
   .filters a:hover {
-    background: var(--berry);
     border-color: var(--wine);
+    color: var(--wine);
+  }
+  .filters a[aria-current] {
+    background: var(--berry);
+    border-color: transparent;
     color: white;
   }
-  .tools {
-    margin: 24px 0 20px;
-    padding-top: 17px;
-    border-top: 1px solid var(--line);
+  label {
     font-size: 15px;
   }
   select {
     background: transparent;
     border: none;
+    min-height: 42px;
+    padding-right: 4px;
+    field-sizing: content;
   }
-  @media (max-width: 760px) {
+  .section > p {
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .title {
+      flex-direction: column;
+    }
+    h1 {
+      font-size: clamp(28px, 8vw, 40px);
+    }
+    label,
+    .title span {
+      font-size: 14px;
+    }
+    label {
+      gap: 3px;
+      max-width: 52%;
+    }
+    select {
+      min-width: 0;
+    }
     .filters {
-      gap: 7px;
+      margin: 10px -4.5vw 14px;
+      padding: 7px 4.5vw;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
     }
     .filters a {
-      padding: 8px 13px;
-      font-size: 13px;
-    }
-    .tools {
-      margin: 22px 0 16px;
-      padding-top: 16px;
+      font-size: 14px;
+      padding: 10px 15px;
     }
   }
 </style>

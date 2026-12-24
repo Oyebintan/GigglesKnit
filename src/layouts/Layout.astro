@@ -1,4 +1,6 @@
 ---
+import SizePicker from '../components/SizePicker.astro';
+import Measurements from '../components/Measurements.astro';
 import { local } from '../path';
 import {
   Moon,
@@ -14,6 +16,7 @@ import {
   Plus,
   Minus,
   Trash,
+  Download,
 } from '@lucide/astro';
 import { categories, collections, selection, chat } from '../catalog';
 import '@fontsource-variable/dm-sans';
@@ -43,8 +46,10 @@ const collectionLinks = (keys: typeof categories) =>
   keys
     .filter((key) => selection(key).length)
     .map((key) => [key === 'new-in' ? 'New In' : collections[key][0], '/collections/' + key + '/']);
-const nav = [...collectionLinks(categories.slice(0, 3)), ['Our Story', '/our-story/']];
-const shopLinks = [['Shop all', '/shop/'], ...collectionLinks(categories.slice(3))];
+const browse = collectionLinks(['new-in', 'women', 'unisex']);
+const story = ['Our Story', '/our-story/'];
+const nav = [...browse, story];
+const shopLinks = [['Shop all', '/shop/'], ...collectionLinks(['tops', 'dresses', 'bikinis', 'hats'])];
 const support = [
   ['Orders & delivery', '/help/'],
   ['Size guide', '/size-guide/'],
@@ -86,12 +91,11 @@ const support = [
       Skip to content
     </a>
     <div class="notice">
-      <span aria-hidden="true">✧</span> Handmade in Nigeria <span>·</span> Made to order{' '}
-      <span aria-hidden="true">✧</span>
+      Handmade in Nigeria <span aria-hidden="true">✧</span> Made to order
     </div>
     <header>
       <div class="wrap bar">
-        <button class="mobile" data-open="navigation" aria-label="Open menu">
+        <button class="mobile" data-open="navigation" aria-haspopup="dialog" aria-label="Open menu">
           <Menu />
         </button>
         <a class="brand" href={local('/')}>
@@ -105,7 +109,12 @@ const support = [
             </summary>
             <div>
               {shopLinks.map(([label, url]) => (
-                <a href={local(url)}>{label}</a>
+                <a
+                  href={local(url)}
+                  aria-current={local(url) === Astro.url.pathname ? 'page' : undefined}
+                >
+                  {label}
+                </a>
               ))}
             </div>
           </details>
@@ -120,15 +129,15 @@ const support = [
             <Moon size={21} />
             <Sun size={21} />
           </button>
-          <button data-open="search" aria-label="Search products">
+          <button data-open="search" aria-haspopup="dialog" aria-label="Search products">
             <Search />
           </button>
           <a href={local('/wishlist/')} aria-label="Wishlist" id="wishlist">
             <Heart />
           </a>
-          <button data-open="bag" aria-label="Shopping bag">
+          <button data-open="bag" aria-haspopup="dialog" aria-label="Shopping bag">
             <ShoppingBag />
-            <span id="count">0</span>
+            <span id="count" hidden></span>
           </button>
         </div>
       </div>
@@ -187,12 +196,18 @@ const support = [
         </div>
         {[
           shopLinks[0],
-          ...nav,
+          ...browse,
           ...shopLinks.slice(1),
+          story,
           ['Wishlist', '/wishlist/'],
-          ['Help', '/help/'],
+          ['Size guide', '/size-guide/'],
+          ['Orders & delivery', '/help/'],
         ].map(([label, url]) => (
-          <a class="between menurow" href={local(url)}>
+          <a
+            class="between menurow"
+            aria-current={local(url) === Astro.url.pathname ? 'page' : undefined}
+            href={local(url)}
+          >
             {label}
             <ArrowRight size={18} />
           </a>
@@ -218,6 +233,15 @@ const support = [
         </label>
         <p class="eyebrow" id="result-title" aria-live="polite"></p>
         <div id="results"></div>
+        <div id="no-results" hidden>
+          <p>Try a different style or colour.</p>
+          <button class="under" type="button" id="clear-search">
+            Clear search
+          </button>
+        </div>
+        <a class="under browse-all" href={local('/shop/')}>
+          Shop all pieces <ArrowRight size={16} />
+        </a>
       </div>
     </dialog>
     <dialog id="bag" aria-labelledby="bag-title">
@@ -241,13 +265,16 @@ const support = [
             <strong>Subtotal</strong>
             <strong id="amount" aria-live="polite"></strong>
           </div>
-          <p>We’ll confirm sizing, delivery fees and timing with you on WhatsApp before payment.</p>
+          <p>
+            Review and send your order in WhatsApp. We’ll confirm fit, delivery fees and timing before
+            payment.
+          </p>
           <a id="checkout" class="cta" target="_blank" rel="noopener noreferrer">
             <MessageCircle size={21} />
             Checkout on WhatsApp
           </a>
-          <button id="order-photo" class="under">
-            Save order with photos
+          <button id="order-photo" class="row">
+            <Download size={17} /> Save order with photos
           </button>
           <small id="photo-status" role="status"></small>
           <button data-close class="under">
@@ -271,13 +298,7 @@ const support = [
             <p id="quick-price"></p>
           </div>
         </div>
-        <div class="between">
-          <strong>Choose size</strong>
-          <a class="under" href={local('/size-guide/')}>
-            Size guide
-          </a>
-        </div>
-        <div id="quick-sizes" role="group" aria-label="Choose size"></div>
+        <SizePicker />
         <button class="cta" type="submit">
           <ShoppingBag size={19} />
           Add to bag
@@ -287,13 +308,30 @@ const support = [
         </a>
       </form>
     </dialog>
+    <dialog id="sizing" aria-labelledby="sizing-title">
+      <div class="pane">
+        <div class="between">
+          <h2 id="sizing-title">Size guide</h2>
+          <button data-close aria-label="Close size guide">
+            <X />
+          </button>
+        </div>
+        <Measurements />
+        <button class="cta" data-close>
+          Back to sizes
+        </button>
+      </div>
+    </dialog>
     <template id="cart-line">
-      <div class="line">
+      <div class="line" role="group">
         <a>
           <img alt="" />
         </a>
         <div>
-          <a class="name"></a>
+          <div class="between line-heading">
+            <a class="name"></a>
+            <b></b>
+          </div>
           <small>
             Size <select></select>
           </small>
@@ -312,7 +350,6 @@ const support = [
             </button>
           </div>
         </div>
-        <b></b>
       </div>
     </template>
     <div id="feedback" role="status"></div>

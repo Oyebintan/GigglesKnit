@@ -1,0 +1,30 @@
+---
+import { Ruler } from '@lucide/astro';
+
+interface Props {
+  sizes?: string[];
+}
+const { sizes } = Astro.props;
+---
+
+<div class="between">
+  <strong>Choose size</strong>
+  <button type="button" class="under" data-open="sizing" aria-haspopup="dialog">
+    <Ruler size={16} /> Size guide
+  </button>
+</div>
+<div class="sizes" role="group" aria-label="Choose size">
+  {sizes?.map((size) => (
+    <label>
+      <input name="size" type="radio" value={size} required checked={size === 'One size'} />
+      {size}
+    </label>
+  ))}
+</div>
+<p class="custom">We’ll confirm your measurements and any price adjustment on WhatsApp.</p>
+<style>
+  .under {
+    font-size: 14px;
+    gap: 6px;
+  }
+</style>

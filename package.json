@@ -14,8 +14,8 @@
     "test": "node --test tests/*.mjs",
     "verify": "npm run check && npm run build && npm test",
     "format": "prettier --write .",
-    "build:pages": "SITE_URL=https://oyebintan.github.io/GigglesKnit/ npm run build",
-    "verify:pages": "SITE_URL=https://oyebintan.github.io/GigglesKnit/ npm run verify",
+    "build:pages": "node scripts/pages.mjs build",
+    "verify:pages": "node scripts/pages.mjs verify",
     "publish:pages": "sh scripts/publish-pages.sh",
     "admin": "node scripts/admin.mjs"
   },

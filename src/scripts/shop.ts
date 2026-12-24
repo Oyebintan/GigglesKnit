@@ -1,11 +1,24 @@
-import { products, money, whatsapp } from '../catalog';
+import { products, money, whatsapp, selection } from '../catalog';
 
 const el = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
   root.querySelector<T>(selector)!;
 const all = (selector: string) => document.querySelectorAll<HTMLElement>(selector);
-const byId = (id: string) => products.find((p) => p.id === id);
+const productMap = new Map(products.map((p) => [p.id, p]));
+const byId = (id: string) => productMap.get(id);
 type Line = { id: string; size: string; qty: number };
-function stored(key: string): any[] {
+function isLine(value: unknown): value is Line {
+  if (!value || typeof value !== 'object') return false;
+  const { id, size, qty } = value as Partial<Line>;
+  return (
+    typeof id === 'string' &&
+    typeof size === 'string' &&
+    !!byId(id)?.sizes.includes(size) &&
+    typeof qty === 'number' &&
+    Number.isSafeInteger(qty) &&
+    qty > 0
+  );
+}
+function stored(key: string): unknown[] {
   try {
     const value = JSON.parse(localStorage.getItem('giggle:' + key) || '[]');
     return Array.isArray(value) ? value : [];
@@ -36,9 +49,16 @@ document.addEventListener('keydown', (e) => {
     el('summary', menu).focus();
   }
 });
-all('[data-open]').forEach(
-  (b) => (b.onclick = () => el<HTMLDialogElement>('#' + b.dataset.open).showModal()),
-);
+menu.addEventListener('focusout', (event) => {
+  if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+});
+all('[data-open]').forEach((button) => {
+  button.onclick = () => {
+    const dialog = el<HTMLDialogElement>('#' + button.dataset.open);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+});
 all('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog')!.close()));
 document.querySelectorAll('dialog').forEach(
   (d) =>
@@ -69,7 +89,10 @@ all('[data-save]').forEach(
       announce(active ? 'Removed from wishlist' : 'Saved to wishlist');
       b.classList.toggle('popped', !active);
       record('saved', saved);
+      const visible = [...all('[data-wishlist] .card:not([hidden]) [data-save]')];
+      const index = visible.indexOf(b);
       refreshSaved();
+      if (index !== -1) (visible[index + 1] ?? visible[index - 1] ?? el('#no-saved a')).focus();
     }),
 );
 const bag = el<HTMLDialogElement>('#bag');
@@ -89,9 +112,11 @@ function renderBag() {
     message.push('Photo: ' + new URL(p.image, location.origin).href);
     const row = el<HTMLTemplateElement>('#cart-line').content.cloneNode(true) as DocumentFragment;
     row.querySelectorAll('a').forEach((link) => (link.href = p.path));
-    el<HTMLImageElement>('img', row).src = p.image;
+    const image = el<HTMLImageElement>('img', row);
+    image.src = p.image;
+    image.alt = p.name;
+    el('.line', row).setAttribute('aria-label', p.name + ', ' + line.size);
     el('.name', row).textContent = p.name;
-    el<HTMLImageElement>('img', row).alt = p.name;
     const sizes = el<HTMLSelectElement>('select', row);
     sizes.setAttribute('aria-label', 'Size for ' + p.name);
     sizes.replaceChildren(...p.sizes.map((size) => new Option(size, size, false, size === line.size)));
@@ -121,13 +146,18 @@ function renderBag() {
           '[data-change="' + change + '"]',
         );
         if (focus && !focus.disabled) focus.focus();
-        else el('[data-close]', bag).focus();
+        else if (cart.length) el('[data-change="1"]', lines.children[index]).focus();
+        else el('#empty-bag a').focus();
       };
     });
     lines.append(row);
   });
-  el('#count').textContent = String(count);
-  el('[data-open="bag"]').setAttribute('aria-label', 'Shopping bag, ' + count + ' items');
+  el('#count').hidden = count === 0;
+  el('#count').textContent = count > 99 ? '99+' : String(count);
+  el('[data-open="bag"]').setAttribute(
+    'aria-label',
+    'Shopping bag, ' + count + (count === 1 ? ' item' : ' items'),
+  );
   el('#amount').textContent = money(sum);
   el('#empty-bag').hidden = !!count;
   el('#total').hidden = !count;
@@ -149,7 +179,7 @@ all('[data-quick]').forEach(
       el('#quick-price').textContent = money(p.price);
       el<HTMLAnchorElement>('#quick-details').href = p.path;
       el<HTMLImageElement>('img', quick).src = p.image;
-      el('#quick-sizes').replaceChildren(
+      el('.sizes', quick).replaceChildren(
         ...p.sizes.map((size) => {
           const label = document.createElement('label');
           const input = document.createElement('input');
@@ -163,6 +193,7 @@ all('[data-quick]').forEach(
         }),
       );
       quick.showModal();
+      quick.scrollTop = 0;
     }),
 );
 document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) =>
@@ -172,25 +203,26 @@ document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((for
     const size = String(new FormData(form).get('size'));
     const id = form.dataset.product!;
     if (!byId(id)?.sizes.includes(size)) return;
-    const line = cart.find((item) => item.id === id && item.size === size);
-    if (line) line.qty++;
-    else cart.push({ id, size, qty: 1 });
+    let added = cart.findIndex((item) => item.id === id && item.size === size);
+    if (added !== -1) cart[added].qty++;
+    else added = cart.push({ id, size, qty: 1 }) - 1;
     record('cart', cart);
     renderBag();
     if (quick.open) quick.close();
     bag.showModal();
+    el('#lines').children[added]?.scrollIntoView({ block: 'nearest' });
   }),
 );
 function restore() {
-  saved = stored('saved').filter((id) => byId(id));
-  cart = stored('cart').filter(
-    (l) => l && byId(l.id)?.sizes.includes(l.size) && Number.isSafeInteger(l.qty) && l.qty > 0,
-  );
+  saved = stored('saved').filter((id): id is string => typeof id === 'string' && productMap.has(id));
+  cart = stored('cart').filter(isLine);
   refreshSaved();
   renderBag();
 }
 restore();
-window.addEventListener('storage', restore);
+window.addEventListener('storage', ({ key }) => {
+  if (!key || key === 'giggle:cart' || key === 'giggle:saved') restore();
+});
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) restore();
 });
@@ -210,37 +242,53 @@ const keywords: Record<string, string> = {
   'shell-bikini': 'swimwear beachwear set',
 };
 const input = el<HTMLInputElement>('#search input');
+const arrivals = selection('new-in');
+const normalise = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/['’]s\b/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+const searchIndex = products.map((p) => ({
+  product: p,
+  text: normalise(
+    [
+      p.name,
+      p.color,
+      p.fit,
+      p.category,
+      keywords[p.id],
+      p.description,
+      p.id === 'ruby-beanie' ? 'knit' : 'crochet knit',
+      p.fresh ? 'new in' : '',
+    ].join(' '),
+  ),
+}));
 function search() {
-  const query = input.value.trim().toLowerCase();
+  const query = normalise(input.value);
+  const terms = query.split(' ');
   const results = el('#results');
   results.replaceChildren();
   const matches = query
-    ? products.filter((p) => {
-        const text = [
-          p.name,
-          p.color,
-          p.fit === 'unisex' ? 'men unisex' : 'women',
-          p.category,
-          keywords[p.id],
-          p.id === 'ruby-beanie' ? 'knit' : 'crochet knit',
-          p.fresh ? 'new in' : '',
-        ]
-          .join(' ')
-          .toLowerCase();
-        return query.split(/\s+/).every((word) => {
-          const term = word.replace(/(?:'s|’s)$/, '');
-          if (term === 'men') return p.fit === 'unisex';
-          return (
-            text.includes(term) ||
-            (term.length > 3 && term.endsWith('s') && text.includes(term.slice(0, -1)))
-          );
-        });
-      })
-    : products.slice(0, 4);
+    ? searchIndex
+        .filter(({ product, text }) =>
+          terms.every((term) => {
+            if (term === 'men' || term === 'mens') return product.fit === 'unisex';
+            if (term === 'women' || term === 'womens') return product.fit === 'women';
+            return (
+              text.includes(term) ||
+              (term.length > 3 && term.endsWith('s') && text.includes(term.slice(0, -1)))
+            );
+          }),
+        )
+        .map(({ product }) => product)
+    : (arrivals.length ? arrivals : products).slice(0, 4);
   el('#result-title').textContent = query
     ? matches.length + ' result' + (matches.length === 1 ? '' : 's')
-    : 'New in';
-  if (!matches.length) results.textContent = 'Try another style, colour or category.';
+    : arrivals.length
+      ? 'New in'
+      : 'Featured';
+  el('#no-results').hidden = matches.length > 0;
   for (const p of matches) {
     const link = document.createElement('a');
     link.className = 'line';
@@ -261,23 +309,11 @@ input.oninput = search;
 
 el('[data-open="search"]').addEventListener('click', search);
 
-const motionButton = document.querySelector<HTMLButtonElement>('[data-motion]');
-motionButton?.addEventListener('click', () => {
-  const paused = document.documentElement.classList.toggle('paused');
-  motionButton.setAttribute('aria-pressed', String(paused));
-  motionButton.setAttribute('aria-label', paused ? 'Resume animations' : 'Pause animations');
-});
-
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      if (!document.documentElement.classList.contains('paused')) entry.target.classList.add('reveal');
-      observer.unobserve(entry.target);
-    }
-  });
-  all('.card,.groups a,.note').forEach((item) => observer.observe(item));
-}
+el('#clear-search').onclick = () => {
+  input.value = '';
+  search();
+  input.focus();
+};
 
 // A wa.me draft only accepts text. Customers can attach this image separately.
 const photoButton = el<HTMLButtonElement>('#order-photo');

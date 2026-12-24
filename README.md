@@ -35,7 +35,7 @@ npm run publish:pages
 
 ## How ordering works
 
-1. Choose a size on a product page. Select **Custom** to discuss measurements.
+1. Choose a size on a product page or in **Quick add**. The **Size guide** opens in place. Select **Custom** to discuss measurements.
 2. Add the piece to the bag. Each size has a separate quantity and line total.
 3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, photo links, subtotal and a request to confirm delivery.
 4. The customer reviews and sends the draft. The seller checks prices, availability, fit, delivery and timing before taking payment.
@@ -51,12 +51,12 @@ There is no payment processor, stock reservation or order database. The chat is 
 | [src/catalog.ts](src/catalog.ts)                     | Sizes, collections and WhatsApp destination                        |
 | [public/images](public/images)                       | Product images named after their IDs, plus the wide campaign image |
 | [src/pages/index.astro](src/pages/index.astro)       | Homepage, shoppable campaign, new arrivals and category images     |
-| [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag, motion controls and checkout          |
+| [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag and checkout                           |
 | [src/layouts/Layout.astro](src/layouts/Layout.astro) | Navigation, drawers, footer, metadata and store schema             |
 | [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles       |
 | [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file       |
 
-For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices, search terms and test counts when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
+For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices and search terms when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
 
 ## Test a release
 
@@ -66,7 +66,7 @@ npm run verify
 npm run preview
 ```
 
-The tests also support a system Chromium at `/usr/bin/chromium` or a browser path in `CHROMIUM_PATH`. The verification command runs Astro diagnostics, builds the static pages and tests the output in Chromium using the content security policy in `public/_headers`. It checks local links, metadata, structured data, prices, mobile navigation, search, sorting, saved items, motion preferences, responsive widths and the WhatsApp link. No test sends a message.
+The tests can also use system Chromium at `/usr/bin/chromium`, the default Edge installation on Windows, or a browser path in `CHROMIUM_PATH`. The verification command runs Astro diagnostics, builds the static pages and tests the output in Chromium using the content security policy in `public/_headers`. It checks local links, metadata, structured data, prices, mobile navigation, search, sorting, saved items, motion preferences, responsive widths and the WhatsApp link. No test sends a message.
 
 Run `npm run format` to format source files. The lockfile overrides two transitive SVG tooling dependencies for patched releases. Revisit those overrides when upgrading Astro and SVGO.
 

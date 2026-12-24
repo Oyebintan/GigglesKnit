@@ -4,8 +4,9 @@ import { money, type Product } from '../catalog';
 interface Props {
   items: Product[];
   eager?: boolean;
+  heading?: 'h2' | 'h3';
 }
-const { items, eager } = Astro.props;
+const { items, eager, heading: Heading = 'h2' } = Astro.props;
 ---
 
 <div class="products">
@@ -21,7 +22,7 @@ const { items, eager } = Astro.props;
             loading={eager && i < 4 ? 'eager' : 'lazy'}
           />
         </div>
-        <h3>{p.name}</h3>
+        <Heading class="product-name">{p.name}</Heading>
         <span>{money(p.price)}</span>
       </a>
       <button
@@ -32,6 +33,7 @@ const { items, eager } = Astro.props;
         title="Quick add"
       >
         <Plus size={18} />
+        <span>Quick add</span>
       </button>
       <button class="save" data-save={p.id} aria-label={'Save ' + p.name} aria-pressed="false">
         <Heart size={19} />

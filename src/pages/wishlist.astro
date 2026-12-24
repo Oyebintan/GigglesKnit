@@ -12,13 +12,13 @@ import { Heart, ArrowRight } from '@lucide/astro';
   noindex
 >
   <section data-wishlist class="wrap section">
-    <div class="intro">
+    <div class="wishlist-heading">
       <h1>Your wishlist</h1>
       <p>Saved on this device</p>
     </div>
     <div class="empty" id="no-saved" hidden>
       <Heart size={40} />
-      <h3>Tap a heart to save a favourite.</h3>
+      <h2>Tap a heart to save a favourite.</h2>
       <a class="cta" href={local('/shop/')}>
         Explore the shop <ArrowRight />
       </a>
@@ -26,3 +26,15 @@ import { Heart, ArrowRight } from '@lucide/astro';
     <Products items={products} />
   </section>
 </Layout>
+<style>
+  .wishlist-heading {
+    margin-bottom: 32px;
+  }
+  .wishlist-heading p {
+    margin-top: 8px;
+    color: var(--muted);
+  }
+  .section {
+    padding-top: clamp(24px, 3vw, 56px);
+  }
+</style>

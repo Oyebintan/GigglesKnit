@@ -43,7 +43,10 @@ async function update(action, data) {
     );
     let id = slug;
     for (let i = 2; existsSync(photo(id)) || items.some((p) => p.id === id); i++) id = slug + '-' + i;
-    const input = sharp(Buffer.from(image, 'base64'), { limitInputPixels: 50000000 });
+    check(typeof image === 'string', 'Choose a photo.');
+    const bytes = Buffer.from(image, 'base64');
+    check(bytes.length <= 10000000, 'Choose an image up to 10 MB.');
+    const input = sharp(bytes, { limitInputPixels: 50000000 });
     check(
       ['jpeg', 'png', 'webp'].includes((await input.metadata()).format),
       'Choose JPEG, PNG or WebP.',
@@ -90,7 +93,7 @@ createServer(async (req, res) => {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        check(size < 14500000, 'Choose an image under 10 MB.');
+        check(size < 14500000, 'Choose an image up to 10 MB.');
         chunks.push(chunk);
       }
       const items = await update(path, JSON.parse(Buffer.concat(chunks).toString()));
