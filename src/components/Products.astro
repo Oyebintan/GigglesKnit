@@ -15,7 +15,7 @@ const { items, eager } = Astro.props;
         <div class="photo">
           <img
             src={p.image}
-            alt={p.name + ' in ' + p.color.toLowerCase() + ' on a mannequin'}
+            alt={p.name + ' in ' + p.color.toLowerCase()}
             width="555"
             height="692"
             loading={eager && i < 4 ? 'eager' : 'lazy'}

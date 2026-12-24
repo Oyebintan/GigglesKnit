@@ -5,6 +5,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
+const items = JSON.parse(readFileSync('src/products.json', 'utf8'));
+const groups = new Set(items.flatMap((p) => [p.category, p.fit, ...(p.fresh ? ['new-in'] : [])]));
+const pricesInStore = items.map((p) => p.price);
+const has = (id) => items.some((p) => p.id === id);
 const root = resolve('dist');
 const base = new URL(process.env.SITE_URL || 'http://localhost').pathname.replace(/\/$/, '');
 function relativePath(path) {
@@ -64,7 +68,7 @@ async function pageAt(width, path = '/', reducedMotion = 'reduce') {
 test('every sitemap page has accessible HTML, local links, metadata and structured data', async () => {
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   const urls = Array.from(sitemap.matchAll(/<loc>(.+?)<\/loc>/g), (m) => new URL(m[1]));
-  assert.equal(urls.length, 25);
+  assert.equal(urls.length, 6 + groups.size + items.length);
   const prices = [];
   const titles = new Set();
   for (const url of urls) {
@@ -90,43 +94,53 @@ test('every sitemap page has accessible HTML, local links, metadata and structur
       assert(html.includes('₦' + item.offers.price.toLocaleString('en-NG')));
     }
   }
-  assert.equal(prices.length, 12);
-  assert.equal(Math.min(...prices), 7000);
-  assert.equal(Math.max(...prices), 80000);
+  assert.equal(prices.length, items.length);
+  assert(Math.min(...prices) >= 7000);
+  assert(Math.max(...prices) <= 80000);
+  assert.equal(sitemap.match(/<image:loc>/g)?.length, items.length);
 });
-test('hero, motion pause, size validation, bag persistence and WhatsApp checkout', async () => {
-  const p = await pageAt(1280, '/', 'no-preference');
-  await p.locator('[data-motion]').click();
-  assert.equal(
-    await p.locator('.campaign img').evaluate((e) => getComputedStyle(e).animationPlayState),
-    'paused',
-  );
-  await p.locator('[data-motion]').click();
-  await p.locator('.hotspot').first().click();
-  await p.locator('#purchase button[type=submit]').click();
-  assert.equal(await p.locator('#bag').isVisible(), false);
-  await p.locator('input[value=M]').check();
-  await p.locator('#purchase').getByText('Add to bag').click();
-  await p.locator('[data-change="1"]').click();
-  assert.equal(await p.locator('#amount').textContent(), '₦130,000');
-  await p.keyboard.press('Escape');
-  await p.goto(base + '/products/ruby-beanie/');
-  await p.locator('#purchase').getByText('Add to bag').click();
-  await p.reload();
-  await p.locator('[data-open=bag]').click();
-  const checkout = new URL(await p.locator('#checkout').getAttribute('href'));
-  assert.equal(checkout.origin + checkout.pathname, 'https://wa.me/2347017669954');
-  const message = checkout.searchParams.get('text');
-  assert.match(message, /2 × Daisy Crochet Set \(M\) — ₦130,000/);
-  assert.match(message, /1 × Ruby Ribbed Beanie \(One size\) — ₦7,000/);
-  assert.match(message, /Subtotal: ₦137,000/);
-  await p.locator('[data-change="-1"]').first().click();
-  await p.locator('[data-change="0"]').first().click();
-  assert.equal(await p.locator('#amount').textContent(), '₦7,000');
-  await p.locator('[data-change="0"]').click();
-  assert(await p.locator('#empty-bag').isVisible());
-  await p.close();
-});
+test(
+  'hero, motion pause, size validation, bag persistence and WhatsApp checkout',
+  { skip: !has('daisy-set') || !has('ruby-beanie') },
+  async () => {
+    const p = await pageAt(1280, '/', 'no-preference');
+    await p.locator('[data-motion]').click();
+    assert.equal(
+      await p.locator('.campaign img').evaluate((e) => getComputedStyle(e).animationPlayState),
+      'paused',
+    );
+    await p.locator('[data-motion]').click();
+    await p.locator('.hotspot').first().click();
+    await p.locator('#purchase button[type=submit]').click();
+    assert.equal(await p.locator('#bag').isVisible(), false);
+    await p.locator('input[value=M]').check();
+    await p.locator('#purchase').getByText('Add to bag').click();
+    await p.locator('[data-change="1"]').click();
+    assert.equal(await p.locator('#amount').textContent(), '₦130,000');
+    await p.keyboard.press('Escape');
+    await p.goto(base + '/products/ruby-beanie/');
+    await p.locator('#purchase').getByText('Add to bag').click();
+    await p.reload();
+    await p.locator('[data-open=bag]').click();
+    const checkout = new URL(await p.locator('#checkout').getAttribute('href'));
+    assert.equal(checkout.origin + checkout.pathname, 'https://wa.me/2347017669954');
+    const message = checkout.searchParams.get('text');
+    assert.match(message, /2 × Daisy Crochet Set \(M\) — ₦130,000/);
+    assert.match(message, /1 × Ruby Ribbed Beanie \(One size\) — ₦7,000/);
+    assert.match(message, /Subtotal: ₦137,000/);
+    for (const id of ['daisy-set', 'ruby-beanie'])
+      assert(message.includes(baseURL + base + '/images/' + id + '.webp'));
+    const download = p.waitForEvent('download');
+    await p.locator('#order-photo').click();
+    assert(readFileSync(await (await download).path()).length > 10000);
+    await p.locator('[data-change="-1"]').first().click();
+    await p.locator('[data-change="0"]').first().click();
+    assert.equal(await p.locator('#amount').textContent(), '₦7,000');
+    await p.locator('[data-change="0"]').click();
+    assert(await p.locator('#empty-bag').isVisible());
+    await p.close();
+  },
+);
 test('mobile wishlist, search, categories and sorting with reduced motion', async () => {
   const p = await pageAt(375);
   assert.equal(
@@ -139,22 +153,28 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
   await p.locator('.card:visible .save').click();
   assert(await p.locator('#no-saved').isVisible());
   await p.locator('[data-open=search]').click();
-  await p.locator('input[type=search]').fill('bikini');
-  assert.equal(await p.locator('#results a').count(), 2);
+  await p.locator('input[type=search]').fill(items[0].name);
+  assert((await p.locator('#results a').count()) > 0);
   await p.locator('#results a').first().click();
   await p.locator('[data-open=navigation]').click();
   await p.locator('#navigation a[href$="/shop/"]').click();
   await p.selectOption('#sort', '1');
-  assert.equal(await p.locator('.card').first().getAttribute('data-price'), '7000');
+  assert.equal(
+    await p.locator('.card').first().getAttribute('data-price'),
+    String(Math.min(...pricesInStore)),
+  );
   await p.selectOption('#sort', '-1');
-  assert.equal(await p.locator('.card').first().getAttribute('data-price'), '80000');
-  await p.locator('.filters a[href$="/collections/unisex/"]').click();
-  assert.equal(await p.locator('.card').count(), 5);
+  assert.equal(
+    await p.locator('.card').first().getAttribute('data-price'),
+    String(Math.max(...pricesInStore)),
+  );
+  await p.locator('.filters a[href$="/collections/' + items[0].fit + '/"]').click();
+  assert.equal(await p.locator('.card').count(), items.filter((p) => p.fit === items[0].fit).length);
   await p.close();
 });
 test('no horizontal page overflow at narrow, tablet and desktop widths', async () => {
   const p = await pageAt(320);
-  for (const path of ['/', '/shop/', '/products/bloom-cardigan/', '/help/']) {
+  for (const path of ['/', '/shop/', '/products/' + items[0].id + '/', '/help/']) {
     await p.goto(base + path);
     await p.evaluate(() => document.fonts.ready);
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -172,32 +192,36 @@ test('dark mode persists when shopping and can be turned off', async () => {
   const button = p.locator('#theme-toggle');
   await button.click();
   assert.equal(await button.getAttribute('aria-pressed'), 'true');
-  await p.locator('.hotspot').first().click();
+  await p.goto(base + '/shop/');
   assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark');
   await button.click();
   await p.reload();
   assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
   await p.close();
 });
-test('true black surfaces, quick add and size changes in the bag', async () => {
-  const p = await pageAt(390, '/shop/');
-  await p.locator('#theme-toggle').click();
-  for (const tag of ['html', 'header', 'footer']) {
-    assert.equal(
-      await p.locator(tag).evaluate((e) => getComputedStyle(e).backgroundColor),
-      'rgb(0, 0, 0)',
-    );
-  }
-  for (const size of ['S', 'M']) {
-    await p.locator('[data-quick="daisy-set"]').click();
-    await p.locator('#quick input[value=' + size + ']').check();
-    await p.locator('#quick button[type=submit]').click();
-    await p.keyboard.press('Escape');
-  }
-  await p.locator('[data-open=bag]').click();
-  await p.locator('#lines select').first().selectOption('M');
-  assert.equal(await p.locator('#lines .line').count(), 1);
-  const link = new URL(await p.locator('#checkout').getAttribute('href'));
-  assert.match(link.searchParams.get('text'), /2 × Daisy Crochet Set \(M\) — ₦130,000/);
-  await p.close();
-});
+test(
+  'warm charcoal surfaces, quick add and size changes in the bag',
+  { skip: !has('daisy-set') },
+  async () => {
+    const p = await pageAt(390, '/shop/');
+    await p.locator('#theme-toggle').click();
+    for (const tag of ['html', 'header', 'footer']) {
+      assert.equal(
+        await p.locator(tag).evaluate((e) => getComputedStyle(e).backgroundColor),
+        'rgb(33, 27, 32)',
+      );
+    }
+    for (const size of ['S', 'M']) {
+      await p.locator('[data-quick="daisy-set"]').click();
+      await p.locator('#quick input[value=' + size + ']').check();
+      await p.locator('#quick button[type=submit]').click();
+      await p.keyboard.press('Escape');
+    }
+    await p.locator('[data-open=bag]').click();
+    await p.locator('#lines select').first().selectOption('M');
+    assert.equal(await p.locator('#lines .line').count(), 1);
+    const link = new URL(await p.locator('#checkout').getAttribute('href'));
+    assert.match(link.searchParams.get('text'), /2 × Daisy Crochet Set \(M\) — ₦130,000/);
+    await p.close();
+  },
+);

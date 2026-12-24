@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "build:pages": "SITE_URL=https://oyebintan.github.io/GigglesKnit/ npm run build",
     "verify:pages": "SITE_URL=https://oyebintan.github.io/GigglesKnit/ npm run verify",
-    "publish:pages": "sh scripts/publish-pages.sh"
+    "publish:pages": "sh scripts/publish-pages.sh",
+    "admin": "node scripts/admin.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -29,6 +30,7 @@
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3"
   },
   "overrides": {

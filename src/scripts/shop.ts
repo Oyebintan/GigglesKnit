@@ -74,6 +74,7 @@ all('[data-save]').forEach(
 );
 const bag = el<HTMLDialogElement>('#bag');
 function renderBag() {
+  el('#photo-status').textContent = '';
   const lines = el('#lines');
   lines.replaceChildren();
   let sum = 0,
@@ -85,6 +86,7 @@ function renderBag() {
     sum += amount;
     count += line.qty;
     message.push(line.qty + ' × ' + p.name + ' (' + line.size + ') — ' + money(amount));
+    message.push('Photo: ' + new URL(p.image, location.origin).href);
     const row = el<HTMLTemplateElement>('#cart-line').content.cloneNode(true) as DocumentFragment;
     row.querySelectorAll('a').forEach((link) => (link.href = p.path));
     el<HTMLImageElement>('img', row).src = p.image;
@@ -276,3 +278,62 @@ if ('IntersectionObserver' in window) {
   });
   all('.card,.groups a,.note').forEach((item) => observer.observe(item));
 }
+
+// A wa.me draft only accepts text. Customers can attach this image separately.
+const photoButton = el<HTMLButtonElement>('#order-photo');
+photoButton.onclick = async () => {
+  const status = el('#photo-status');
+  photoButton.disabled = true;
+  status.textContent = 'Preparing photos…';
+  try {
+    const rows = cart.map(({ id, qty, size }, i) => ({
+      p: byId(id)!,
+      qty,
+      size,
+      img: el<HTMLImageElement>('#lines .line:nth-child(' + (i + 1) + ') img'),
+    }));
+    await Promise.all(rows.map((r) => r.img.decode()));
+    const canvas = document.createElement('canvas');
+    const height = 220 + rows.length * 206;
+    const scale = Math.min(1, 8000 / height);
+    canvas.width = 900 * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#fffaf6';
+    ctx.fillRect(0, 0, 900, height);
+    ctx.fillStyle = '#922044';
+    ctx.font = 'bold 50px Georgia';
+    ctx.fillText('GiggleKnit', 40, 74);
+    ctx.font = '25px sans-serif';
+    ctx.fillText('Order request', 690, 70);
+    let sum = 0;
+    rows.forEach(({ p, img, qty, size }, i) => {
+      const y = 115 + i * 206;
+      ctx.drawImage(img, 40, y, 148, 185);
+      ctx.fillStyle = '#321926';
+      ctx.font = 'bold 36px Georgia';
+      ctx.fillText(p.name, 220, y + 52, 636);
+      ctx.font = '26px sans-serif';
+      ctx.fillText(qty + ' × ' + size + '  ·  ' + p.color, 220, y + 105, 636);
+      ctx.fillStyle = '#922044';
+      ctx.fillText(money(p.price * qty), 220, y + 151);
+      sum += p.price * qty;
+    });
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText('Subtotal   ' + money(sum), 40, height - 48);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    if (!blob) throw Error();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'GiggleKnit-order.jpg';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    status.textContent =
+      'Attach GiggleKnit-order.jpg in WhatsApp. Your message also includes photo links.';
+  } catch {
+    status.textContent = 'Couldn’t save the image. Checkout still includes photo links.';
+  } finally {
+    photoButton.disabled = false;
+  }
+};

@@ -15,7 +15,7 @@ import {
   Minus,
   Trash,
 } from '@lucide/astro';
-import { categories, collections, chat } from '../catalog';
+import { categories, collections, selection, chat } from '../catalog';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/playfair-display';
 import '@fontsource-variable/playfair-display/wght-italic.css';
@@ -39,16 +39,12 @@ const org = {
   telephone: '+2347017669954',
   currenciesAccepted: 'NGN',
 };
-const nav = [
-  ['New In', '/collections/new-in/'],
-  ['Women', '/collections/women/'],
-  ['Unisex', '/collections/unisex/'],
-  ['Our Story', '/our-story/'],
-];
-const shopLinks = [
-  ['Shop all', '/shop/'],
-  ...categories.slice(3).map((key) => [collections[key][0], '/collections/' + key + '/']),
-];
+const collectionLinks = (keys: typeof categories) =>
+  keys
+    .filter((key) => selection(key).length)
+    .map((key) => [key === 'new-in' ? 'New In' : collections[key][0], '/collections/' + key + '/']);
+const nav = [...collectionLinks(categories.slice(0, 3)), ['Our Story', '/our-story/']];
+const shopLinks = [['Shop all', '/shop/'], ...collectionLinks(categories.slice(3))];
 const support = [
   ['Orders & delivery', '/help/'],
   ['Size guide', '/size-guide/'],
@@ -64,9 +60,9 @@ const support = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fffcfa" />
+    <meta name="theme-color" content="#fffaf6" />
     <script is:inline src={local('/theme.js')}></script>
-    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={local('/yarn.svg')} />
     <meta property="og:type" content="website" />
@@ -250,6 +246,10 @@ const support = [
             <MessageCircle size={21} />
             Checkout on WhatsApp
           </a>
+          <button id="order-photo" class="under">
+            Save order with photos
+          </button>
+          <small id="photo-status" role="status"></small>
           <button data-close class="under">
             Continue shopping
           </button>

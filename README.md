@@ -17,26 +17,44 @@ npm run dev
 
 Open <http://localhost:4321/>. The wishlist and bag use browser storage. The catalog, styles, fonts and images load from the same site.
 
+## Local catalogue dashboard
+
+After installing dependencies, run `npm run admin` and open <http://127.0.0.1:4322/> on the same computer. Use a trusted computer and stop the editor with Ctrl+C when finished. It binds only to loopback. Never forward this port or host the editor publicly.
+
+Add a design with a unique name, price, colour, category, fit, description and a JPEG, PNG or WebP under 10 MB. Photos are cropped to 4:5 and saved as WebP. Check the crop before publishing. Removing a design updates [src/products.json](src/products.json) and keeps its photo so shared photo links still work. Keep at least one design. The homepage campaign photograph is separate and does not change automatically.
+
+Check your changes with `npm run dev`. Review the changes before publishing from the repository with GitHub write access.
+
+```sh
+git add src/products.json public/images
+git diff --cached --stat
+git commit -m "Update GiggleKnit catalogue"
+git push origin main
+npm run publish:pages
+```
+
 ## How ordering works
 
 1. Choose a size on a product page. Select **Custom** to discuss measurements.
 2. Add the piece to the bag. Each size has a separate quantity and line total.
-3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, subtotal and a request to confirm delivery.
+3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, photo links, subtotal and a request to confirm delivery.
 4. The customer reviews and sends the draft. The seller checks prices, availability, fit, delivery and timing before taking payment.
+
+Use **Save order with photos** in the bag to download a JPEG and attach it in WhatsApp. Click-to-chat cannot attach files automatically.
 
 There is no payment processor, stock reservation or order database. The chat is the order channel. Check prices against the catalog because customers can edit WhatsApp drafts.
 
 ## Edit the shop
 
-| File                                                 | Purpose                                                                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [src/catalog.ts](src/catalog.ts)                     | Product names, stable IDs, prices in whole naira, colours, sizes, descriptions, collections and WhatsApp destination |
-| [public/images](public/images)                       | Product images named after their IDs, plus the wide campaign image                                                   |
-| [src/pages/index.astro](src/pages/index.astro)       | Homepage, shoppable campaign, new arrivals and category images                                                       |
-| [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag, motion controls and checkout                                                            |
-| [src/layouts/Layout.astro](src/layouts/Layout.astro) | Navigation, drawers, footer, metadata and store schema                                                               |
-| [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles                                                         |
-| [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file                                                         |
+| File                                                 | Purpose                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------ |
+| [src/catalog.ts](src/catalog.ts)                     | Sizes, collections and WhatsApp destination                        |
+| [public/images](public/images)                       | Product images named after their IDs, plus the wide campaign image |
+| [src/pages/index.astro](src/pages/index.astro)       | Homepage, shoppable campaign, new arrivals and category images     |
+| [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag, motion controls and checkout          |
+| [src/layouts/Layout.astro](src/layouts/Layout.astro) | Navigation, drawers, footer, metadata and store schema             |
+| [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles       |
+| [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file       |
 
 For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices, search terms and test counts when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
 
@@ -70,6 +88,6 @@ Use `npm run verify:pages` for the same checks without publishing. The [sitemap]
 
 ## Search visibility
 
-Each product has a crawlable URL, unique metadata, a canonical link, an Open Graph image and Product, Offer and BreadcrumbList structured data. Collection pages include ItemList data. The sitemap contains 25 public pages. The wishlist and error page are excluded. There are no invented reviews or live inventory claims.
+Each product has a crawlable URL, unique metadata, a canonical link, an Open Graph image and Product, Offer and BreadcrumbList structured data. Collection pages include ItemList data. The sitemap lists public pages and product photos. The wishlist and error page are excluded. There are no invented reviews or live inventory claims.
 
 After launch, verify the domain in Google Search Console, submit the public sitemap URL and check a product URL with Google's Rich Results Test. Check indexing and search queries as data becomes available.

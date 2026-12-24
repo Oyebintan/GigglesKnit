@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GiggleKnit · Catalogue</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #fff9f4;
+      color: #321926;
+      font: 16px/1.5 system-ui;
+      margin: 4vw auto;
+      padding: 0 4vw;
+      max-width: 1250px;
+    }
+    h1,
+    h2 {
+      font: normal 2rem Georgia;
+      margin: 0 0 1rem;
+      color: #832044;
+    }
+    h1 {
+      font-size: 2.8rem;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(300px, 2fr) 3fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    form,
+    article {
+      background: white;
+      border: 1px solid #eadbdc;
+      border-radius: 18px;
+      padding: 1.5rem;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    input:not([type='checkbox']),
+    textarea,
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #dac6ca;
+      border-radius: 10px;
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      color: inherit;
+      background: white;
+    }
+    button {
+      cursor: pointer;
+      background: #882244;
+      color: white;
+      border: 0;
+    }
+    article {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      padding: 12px;
+    }
+    article button {
+      margin-left: auto;
+      width: auto;
+      font-size: 14px;
+      color: #882244;
+      background: #fceff2;
+    }
+    img {
+      width: 72px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 9px;
+    }
+    small {
+      display: block;
+      color: #745966;
+    }
+    output {
+      display: block;
+      position: sticky;
+      top: 0;
+      background: #ffefdd;
+      margin: 1rem 0;
+      color: #702341;
+    }
+    output:not(:empty) {
+      padding: 12px;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+      }
+      form {
+        margin-bottom: 2rem;
+      }
+    }
+  </style>
+  <h1>GiggleKnit</h1>
+  <p>Local catalogue · Changes stay on this computer until you publish the shop.</p>
+  <output role="status"></output>
+  <main>
+    <form>
+      <h2>Add a design</h2>
+      <label>Product name<input name="name" maxlength="60" required /></label>
+      <label>Price in naira<input name="price" type="number" min="7000" max="80000" required /></label>
+      <label>Colour<input name="color" maxlength="60" required /></label>
+      <label
+        >Category<select name="category">
+          <option value="tops">Tops &amp; shirts</option>
+          <option value="dresses">Dresses &amp; sets</option>
+          <option value="hats">Hats</option>
+          <option value="bikinis">Bikinis</option>
+        </select></label
+      >
+      <label
+        >Fit<select name="fit">
+          <option value="women">Women</option>
+          <option value="unisex">Unisex</option>
+        </select></label
+      >
+      <label
+        >Description<textarea name="description" rows="3" maxlength="500" required></textarea>
+      </label>
+      <label
+        >Photo · centre crop to 4:5<input
+          type="file"
+          name="image"
+          accept="image/png,image/jpeg,image/webp"
+          required
+      /></label>
+      <img hidden alt="Photo preview" />
+      <label><input type="checkbox" name="fresh" checked /> Show in New in</label>
+      <button>Add to catalogue</button>
+    </form>
+    <section>
+      <h2>Designs <span></span></h2>
+      <div></div>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('form'),
+      preview = form.querySelector('img'),
+      notice = document.querySelector('output');
+    form.elements.image.onchange = (e) => {
+      URL.revokeObjectURL(preview.src);
+      preview.hidden = !e.target.files.length;
+      if (!preview.hidden) preview.src = URL.createObjectURL(e.target.files[0]);
+    };
+    async function load(path = '/products', body) {
+      try {
+        const response = await fetch(
+          path,
+          body
+            ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+              }
+            : {},
+        );
+        if (!response.ok) throw Error(await response.text());
+        const products = await response.json();
+        document.querySelector('span').textContent = '(' + products.length + ')';
+        document.querySelector('div').replaceChildren(
+          ...products.map((p) => {
+            const row = document.createElement('article'),
+              img = new Image(),
+              info = document.createElement('strong'),
+              price = document.createElement('small'),
+              remove = document.createElement('button');
+            img.src = '/images/' + p.id + '.webp';
+            img.alt = p.color;
+            info.textContent = p.name;
+            price.textContent = '₦' + p.price.toLocaleString('en-NG') + ' · ' + p.fit;
+            info.append(price);
+            remove.textContent = 'Remove';
+            remove.onclick = () => {
+              if (confirm('Remove ' + p.name + ' from the catalogue? The image file will be kept.'))
+                load('/remove', { id: p.id });
+            };
+            row.append(img, info, remove);
+            return row;
+          }),
+        );
+        if (body) {
+          notice.textContent = 'Saved locally. Publish to update GitHub Pages.';
+          if (path === '/add') {
+            form.reset();
+            preview.hidden = true;
+          }
+        }
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      if (data.image.size > 10000000) {
+        notice.textContent = 'Choose an image under 10 MB.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () =>
+        load('/add', {
+          ...data,
+          name: data.name.trim(),
+          price: Number(data.price),
+          image: reader.result.split(',')[1],
+        });
+      reader.readAsDataURL(data.image);
+    };
+    load();
+  </script>
+</html>

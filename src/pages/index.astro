@@ -4,15 +4,15 @@ import Layout from '../layouts/Layout.astro';
 import Products from '../components/Products.astro';
 import { products, money, selection, collections, type Collection } from '../catalog';
 import { ArrowRight, ArrowUpRight, Plus, Pause, Play } from '@lucide/astro';
-const campaignPiece = (id: string) => products.find((p) => p.id === id)!;
+const campaignPiece = (id: string) => products.find((p) => p.id === id);
 const feature = ['daisy-set', 'dune-shirt'].map(campaignPiece);
 const photos = ['dune-shirt', 'daisy-set', 'shell-bikini', 'ruby-beanie'].map(campaignPiece);
 const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
 ---
 
 <Layout
-  title="GiggleKnit | Handmade Crochet & Unisex Knitwear in Nigeria"
-  description="Shop GiggleKnit’s made-to-order crochet tops, matching sets, bikinis, unisex shirts and hats. Handmade in Nigeria from ₦7,000. Order on WhatsApp."
+  title="Handmade Knitwear & Crochet in Nigeria | GiggleKnit"
+  description="Shop GiggleKnit’s made-to-order crochet tops, matching sets, bikinis, unisex shirts and hats. Handmade in Nigeria. Order on WhatsApp."
 >
   <section class="hero">
     <div class="campaign">
@@ -23,15 +23,22 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
         width="2042"
         height="770"
       />
-      {feature.map((p) => (
-        <a class="hotspot" href={p.path} aria-label={'Shop ' + p.name}>
-          <Plus size={21} />
-          <span>
-            {p.name}
-            <b>{money(p.price)}</b>
-          </span>
-        </a>
-      ))}
+      {feature.map(
+        (p) =>
+          p && (
+            <a
+              class:list={['hotspot', { shirt: p.id === 'dune-shirt' }]}
+              href={p.path}
+              aria-label={'Shop ' + p.name}
+            >
+              <Plus size={21} />
+              <span>
+                {p.name}
+                <b>{money(p.price)}</b>
+              </span>
+            </a>
+          ),
+      )}
     </div>
     <div class="wrap">
       <div class="copy">
@@ -50,7 +57,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
             </svg>
           </em>
         </h1>
-        <p>From crochet bikinis to unisex shirts, each piece is made by hand, just for you.</p>
+        <p>From crochet bikinis to unisex shirts, each piece is handmade in Nigeria, just for you.</p>
         <a class="cta" href={local('/shop/')}>
           Shop collection <ArrowRight size={21} />
         </a>
@@ -70,11 +77,17 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
           />
         </svg>
       </h2>
-      <a href={local('/collections/new-in/')} class="under">
+      <a href={local('/shop/')} class="under">
         View all <ArrowRight size={18} />
       </a>
     </div>
-    <Products items={selection('new-in').slice(0, 4)} eager />
+    <Products
+      items={products
+        .filter((p) => p.fresh)
+        .concat(products.filter((p) => !p.fresh))
+        .slice(0, 4)}
+      eager
+    />
   </section>
   <div class="ribbon">
     <div class="track" aria-hidden="true">
@@ -107,15 +120,24 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
   <section class="wrap groups">
     <h2>Shop by category</h2>
     <div>
-      {groups.map((g, i) => (
-        <a href={local('/collections/' + g + '/')}>
-          <img loading="lazy" src={photos[i].image} alt="" width="555" height="692" />
-          <span class="between">
-            {collections[g][0]}
-            <ArrowUpRight />
-          </span>
-        </a>
-      ))}
+      {groups.map(
+        (g, i) =>
+          selection(g).length > 0 && (
+            <a href={local('/collections/' + g + '/')}>
+              <img
+                loading="lazy"
+                src={(photos[i] ?? selection(g)[0]).image}
+                alt=""
+                width="555"
+                height="692"
+              />
+              <span class="between">
+                {collections[g][0]}
+                <ArrowUpRight />
+              </span>
+            </a>
+          ),
+      )}
     </div>
   </section>
   <section class="note">
@@ -151,7 +173,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     pointer-events: none;
     background:
       radial-gradient(ellipse at 4% 105%, #fff1f280, transparent 48%),
-      linear-gradient(100deg, #ffffff75, #fffbfa46 33%, transparent 50%),
+      linear-gradient(100deg, #fffaf6b0, #fff6ec66 33%, transparent 50%),
       linear-gradient(75deg, #f981920f, transparent);
   }
   .campaign img {
@@ -232,7 +254,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     color: var(--wine);
     transition: box-shadow 0.2s;
   }
-  .hotspot:last-child {
+  .hotspot.shirt {
     left: 82%;
     top: 52%;
   }
@@ -344,7 +366,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     .hotspot::after {
       animation: ripple 3s ease-out infinite;
     }
-    .hotspot:last-child::after {
+    .hotspot.shirt::after {
       animation-delay: 1.5s;
     }
     .track {
@@ -474,7 +496,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     .campaign img {
       object-position: 50% top;
     }
-    .hotspot:last-child {
+    .hotspot.shirt {
       left: min(90%, calc(50% + 355px));
     }
   }
@@ -540,7 +562,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
       width: 28px;
       height: 28px;
     }
-    .hotspot:last-child {
+    .hotspot.shirt {
       left: 70%;
     }
     .groups > div {
@@ -572,7 +594,14 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     background: var(--paper);
   }
   :global(html[data-theme='dark']) .campaign:after {
-    background: linear-gradient(90deg, #000 0%, #000 28%, #000e 38%, #0002 57%, transparent 78%);
+    background: linear-gradient(
+      90deg,
+      #211b20 0%,
+      #211b20 24%,
+      #211b20eb 37%,
+      #38253133 57%,
+      transparent 78%
+    );
   }
   :global(html[data-theme='dark']) .copy em {
     background-image: linear-gradient(105deg, #ffb6ce, #ff839e);

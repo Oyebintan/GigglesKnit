@@ -12,12 +12,14 @@ const [name, description] = category
   ? collections[category]
   : [
       'Shop all',
-      'Browse handmade knitwear and crochet clothing in Nigeria. Shop tops, shirts, bikinis, dresses, sets and hats from ₦7,000 to ₦80,000.',
+      'Browse handmade knitwear and crochet clothing in Nigeria. Shop tops, shirts, bikinis, dresses, sets and hats.',
     ];
 const items = category ? selection(category) : products;
 const urls = [
   ['Shop all', '/shop/'],
-  ...categories.map((c) => [collections[c][0], '/collections/' + c + '/']),
+  ...categories
+    .filter((c) => selection(c).length)
+    .map((c) => [collections[c][0], '/collections/' + c + '/']),
 ];
 const schema = [
   {
@@ -34,15 +36,20 @@ const schema = [
 ---
 
 <Layout
-  title={name + ' | Handmade Crochet & Knitwear | GiggleKnit'}
+  title={name + ' | Handmade Knitwear in Nigeria | GiggleKnit'}
   description={description}
-  image={items[0].image}
+  image={items[0]?.image}
+  noindex={!items.length}
   schema={schema}
 >
   <section class="wrap section">
     <div class="intro">
       <h1>{name}</h1>
-      <p>{description}</p>
+      <p>
+        {items.length
+          ? description
+          : 'No pieces in this collection right now. Browse all available designs below.'}
+      </p>
     </div>
     <div class="filters">
       {urls.map(([label, path]) => (
