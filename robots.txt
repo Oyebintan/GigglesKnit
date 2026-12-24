@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://oyebintan.github.io/GigglesKnit/sitemap.xml
