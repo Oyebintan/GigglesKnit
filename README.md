@@ -17,6 +17,18 @@ npm run dev
 
 Open <http://localhost:4321/>. The wishlist and bag use browser storage. The catalog, styles, fonts and images load from the same site.
 
+## Mobile studio
+
+Open [the owner dashboard](https://oyebintan.github.io/GigglesKnit/admin/) on a trusted phone over HTTPS. The static sign-in screen is public. GitHub checks the credential and enforces repository write permissions on every commit. Only Oyebintan should have write access. The UI checks the numeric owner ID, but GitHub permissions are the security boundary. Do not add other writers or host untrusted scripts anywhere on the same github.io origin.
+
+1. Sign in as Oyebintan on GitHub. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) named GiggleKnit phone with a short expiration. Choose Oyebintan, **Only select repositories → GigglesKnit**, then **Repository permissions → Contents → Read and write**. Keep the automatic metadata permission. No workflow or admin permission is needed.
+2. Paste the token only into the verified studio page. Never send it in chat. Set a unique password of at least 12 characters and tap **Unlock catalogue**. Each browser needs setup once. The password encrypts the token locally with PBKDF2 and AES-GCM. GitHub issues the underlying credential, which can write repository contents beyond the catalogue. Use a password manager.
+3. Tap **Add design** or **Edit**. Photos are centre-cropped to 4:5 JPEG. Check the preview, then **Save & publish**. **Remove design** asks for confirmation. At least one design must remain. Old photo files remain public for existing orders. The campaign banner is independent.
+4. Check [Publishing](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml). A save creates a commit on main. GitHub Actions rebuilds the storefront, sitemap and product pages and publishes through gh-pages. Allow a few minutes for caches. If another edit intervenes, reload and reapply your changes. A failed build leaves the previous published site in place. Re-run the workflow after resolving any error.
+5. Lock when finished. The page locks after 15 minutes of inactivity. For a lost phone or compromised credential, revoke it in [GitHub settings](https://github.com/settings/personal-access-tokens). For expiration or a forgotten password, revoke the old token, choose **Forget this device**, and repeat setup. Clearing browser storage removes local access.
+
+Pull main before working locally so mobile edits are preserved. After pushing catalogue changes, let the workflow publish automatically.
+
 ## Local catalogue dashboard
 
 After installing dependencies, run `npm run admin` and open <http://127.0.0.1:4322/> on the same computer. Use a trusted computer and stop the editor with Ctrl+C when finished. It binds only to loopback. Never forward this port or host the editor publicly.
@@ -30,7 +42,6 @@ git add src/products.json public/images
 git diff --cached --stat
 git commit -m "Update GiggleKnit catalogue"
 git push origin main
-npm run publish:pages
 ```
 
 ## How ordering works
@@ -74,7 +85,7 @@ Run `npm run format` to format source files. The lockfile overrides two transiti
 
 The public store runs at **https://oyebintan.github.io/GigglesKnit/**. GitHub publishes the root of the `gh-pages` branch over HTTPS. The `main` branch contains the source. Pushing source changes alone does not publish a release.
 
-After committing and pushing your changes to `main`, run `npm run publish:pages` from a clean checkout with Chromium installed and GitHub push access. This builds for the project subdirectory, tests it, and pushes the contents of `dist` to `gh-pages` without force-pushing. GitHub then runs [Pages build and deployment](https://github.com/Oyebintan/GigglesKnit/actions).
+For other source changes outside the automatic publishing paths, after pushing to `main`, run `npm run publish:pages` from a clean checkout with Chromium installed and GitHub push access. This builds for the project subdirectory, tests it, and pushes the contents of `dist` to `gh-pages` without force-pushing. GitHub then runs [Pages build and deployment](https://github.com/Oyebintan/GigglesKnit/actions).
 
 Use `npm run verify:pages` for the same checks without publishing. The [sitemap](https://oyebintan.github.io/GigglesKnit/sitemap.xml) includes the project path. Submit this exact URL in Search Console since the domain-level robots file is outside this repository.
 

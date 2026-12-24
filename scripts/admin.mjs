@@ -72,8 +72,12 @@ createServer(async (req, res) => {
     if (req.method === 'GET') {
       if (path === '/') return send(200, readFileSync('scripts/admin.html'), 'text/html; charset=utf-8');
       if (path === '/products') return send(200, JSON.stringify(catalog()), 'application/json');
-      if (/^\/images\/[a-z0-9-]+\.webp$/.test(path) && existsSync('public' + path))
-        return send(200, readFileSync('public' + path), 'image/webp');
+      if (/^\/images\/[a-z0-9-]+\.(webp|jpg)$/.test(path) && existsSync('public' + path))
+        return send(
+          200,
+          readFileSync('public' + path),
+          path.endsWith('.jpg') ? 'image/jpeg' : 'image/webp',
+        );
       return send(404);
     }
     if (

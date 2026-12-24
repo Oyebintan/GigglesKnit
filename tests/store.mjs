@@ -8,7 +8,11 @@ import { chromium } from 'playwright';
 const items = JSON.parse(readFileSync('src/products.json', 'utf8'));
 const groups = new Set(items.flatMap((p) => [p.category, p.fit, ...(p.fresh ? ['new-in'] : [])]));
 const pricesInStore = items.map((p) => p.price);
-const has = (id) => items.some((p) => p.id === id);
+const daisy =
+  items.find((p) => p.id === 'daisy-set' && p.category !== 'hats') ||
+  items.find((p) => p.category !== 'hats');
+const ruby = items.find((p) => p.category === 'hats');
+const money = (n) => '₦' + n.toLocaleString('en-NG');
 const root = resolve('dist');
 const base = new URL(process.env.SITE_URL || 'http://localhost').pathname.replace(/\/$/, '');
 function relativePath(path) {
@@ -19,6 +23,7 @@ const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
@@ -37,7 +42,9 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, {
     'Content-Type': types[extname(file)] || 'text/plain',
-    'Content-Security-Policy': csp,
+    'Content-Security-Policy': path.includes('/admin/')
+      ? csp.replace("default-src 'self'", "default-src 'self'; connect-src https://api.github.com")
+      : csp,
   });
   res.end(readFileSync(file));
 });
@@ -101,7 +108,7 @@ test('every sitemap page has accessible HTML, local links, metadata and structur
 });
 test(
   'hero, motion pause, size validation, bag persistence and WhatsApp checkout',
-  { skip: !has('daisy-set') || !has('ruby-beanie') },
+  { skip: !daisy || !ruby },
   async () => {
     const p = await pageAt(1280, '/', 'no-preference');
     await p.locator('[data-motion]').click();
@@ -110,32 +117,33 @@ test(
       'paused',
     );
     await p.locator('[data-motion]').click();
-    await p.locator('.hotspot').first().click();
+    if (daisy.id === 'daisy-set') await p.locator('.hotspot').first().click();
+    else await p.goto(base + '/products/' + daisy.id + '/');
     await p.locator('#purchase button[type=submit]').click();
     assert.equal(await p.locator('#bag').isVisible(), false);
     await p.locator('input[value=M]').check();
     await p.locator('#purchase').getByText('Add to bag').click();
     await p.locator('[data-change="1"]').click();
-    assert.equal(await p.locator('#amount').textContent(), '₦130,000');
+    assert.equal(await p.locator('#amount').textContent(), money(daisy.price * 2));
     await p.keyboard.press('Escape');
-    await p.goto(base + '/products/ruby-beanie/');
+    await p.goto(base + '/products/' + ruby.id + '/');
     await p.locator('#purchase').getByText('Add to bag').click();
     await p.reload();
     await p.locator('[data-open=bag]').click();
     const checkout = new URL(await p.locator('#checkout').getAttribute('href'));
     assert.equal(checkout.origin + checkout.pathname, 'https://wa.me/2347017669954');
     const message = checkout.searchParams.get('text');
-    assert.match(message, /2 × Daisy Crochet Set \(M\) — ₦130,000/);
-    assert.match(message, /1 × Ruby Ribbed Beanie \(One size\) — ₦7,000/);
-    assert.match(message, /Subtotal: ₦137,000/);
-    for (const id of ['daisy-set', 'ruby-beanie'])
-      assert(message.includes(baseURL + base + '/images/' + id + '.webp'));
+    assert(message.includes('2 × ' + daisy.name + ' (M) — ' + money(daisy.price * 2)));
+    assert(message.includes('1 × ' + ruby.name + ' (One size) — ' + money(ruby.price)));
+    assert(message.includes('Subtotal: ' + money(daisy.price * 2 + ruby.price)));
+    for (const item of [daisy, ruby])
+      assert(message.includes(baseURL + base + '/images/' + (item.photo || item.id + '.webp')));
     const download = p.waitForEvent('download');
     await p.locator('#order-photo').click();
     assert(readFileSync(await (await download).path()).length > 10000);
     await p.locator('[data-change="-1"]').first().click();
     await p.locator('[data-change="0"]').first().click();
-    assert.equal(await p.locator('#amount').textContent(), '₦7,000');
+    assert.equal(await p.locator('#amount').textContent(), money(ruby.price));
     await p.locator('[data-change="0"]').click();
     assert(await p.locator('#empty-bag').isVisible());
     await p.close();
@@ -199,29 +207,104 @@ test('dark mode persists when shopping and can be turned off', async () => {
   assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
   await p.close();
 });
-test(
-  'warm charcoal surfaces, quick add and size changes in the bag',
-  { skip: !has('daisy-set') },
-  async () => {
-    const p = await pageAt(390, '/shop/');
-    await p.locator('#theme-toggle').click();
-    for (const tag of ['html', 'header', 'footer']) {
-      assert.equal(
-        await p.locator(tag).evaluate((e) => getComputedStyle(e).backgroundColor),
-        'rgb(33, 27, 32)',
-      );
+test('warm charcoal surfaces, quick add and size changes in the bag', { skip: !daisy }, async () => {
+  const p = await pageAt(390, '/shop/');
+  await p.locator('#theme-toggle').click();
+  for (const tag of ['html', 'header', 'footer']) {
+    assert.equal(
+      await p.locator(tag).evaluate((e) => getComputedStyle(e).backgroundColor),
+      'rgb(33, 27, 32)',
+    );
+  }
+  for (const size of ['S', 'M']) {
+    await p.locator('[data-quick="' + daisy.id + '"]').click();
+    await p.locator('#quick input[value=' + size + ']').check();
+    await p.locator('#quick button[type=submit]').click();
+    await p.keyboard.press('Escape');
+  }
+  await p.locator('[data-open=bag]').click();
+  await p.locator('#lines select').first().selectOption('M');
+  assert.equal(await p.locator('#lines .line').count(), 1);
+  const link = new URL(await p.locator('#checkout').getAttribute('href'));
+  assert(
+    link.searchParams.get('text').includes('2 × ' + daisy.name + ' (M) — ' + money(daisy.price * 2)),
+  );
+  await p.close();
+});
+
+test('mobile studio rejects other users, unlocks and publishes atomic catalogue changes', async () => {
+  const p = await browser.newPage({ baseURL, viewport: { width: 360, height: 780 } });
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', (e) => errors.push(e.message));
+  let owner = false,
+    updates = 0,
+    products = items;
+  const token = 'github_pat_' + crypto.randomUUID(),
+    password = crypto.randomUUID();
+  await p.route('https://api.github.com/**', async (route) => {
+    const req = route.request(),
+      url = new URL(req.url()).pathname;
+    assert.equal(req.headers().authorization, 'Bearer ' + token);
+    let json = { sha: 'test' };
+    if (url === '/user') json = { id: owner ? 133121642 : 1 };
+    else if (url.endsWith('/commits/main')) json = { sha: 'base', commit: { tree: { sha: 'tree' } } };
+    else if (url.endsWith('/contents/src/products.json'))
+      json = { content: Buffer.from(JSON.stringify(products)).toString('base64') };
+    else if (url.endsWith('/trees')) {
+      const files = req.postDataJSON().tree;
+      products = JSON.parse(files[0].content);
+      if (updates < 2) assert.equal(files[1].path, 'public/images/' + products[0].photo);
+    } else if (url.endsWith('/refs/heads/main')) {
+      assert.equal(req.postDataJSON().force, false);
+      updates++;
     }
-    for (const size of ['S', 'M']) {
-      await p.locator('[data-quick="daisy-set"]').click();
-      await p.locator('#quick input[value=' + size + ']').check();
-      await p.locator('#quick button[type=submit]').click();
-      await p.keyboard.press('Escape');
-    }
-    await p.locator('[data-open=bag]').click();
-    await p.locator('#lines select').first().selectOption('M');
-    assert.equal(await p.locator('#lines .line').count(), 1);
-    const link = new URL(await p.locator('#checkout').getAttribute('href'));
-    assert.match(link.searchParams.get('text'), /2 × Daisy Crochet Set \(M\) — ₦130,000/);
-    await p.close();
-  },
-);
+    await route.fulfill({ json });
+  });
+  await p.goto(base + '/admin/');
+  const sign = async (key, first = false) => {
+    if (first) await p.fill('[name=token]', token);
+    await p.fill('[name=password]', key);
+    await p.click('#unlock button');
+  };
+  await sign(password, true);
+  await p.getByText(/Only the store owner/).waitFor();
+  assert.equal(updates, 0);
+  owner = true;
+  await sign(password, true);
+  await p.click('#lock');
+  await sign('wrong-password');
+  await p.getByText(/Incorrect password/).waitFor();
+  await sign(password);
+  await p.click('#add');
+  for (const [field, value] of Object.entries({
+    name: 'Sample',
+    color: 'Rose',
+    description: 'Sample design',
+    price: '11000',
+  }))
+    await p.fill('[name=' + field + ']', value);
+  const save = async () => {
+    await p.setInputFiles('[name=image]', 'public/images/' + (items[0].photo || items[0].id + '.webp'));
+    await p.locator('#preview').waitFor();
+    await p.click('#edit button');
+    await p.getByText(/Saved\. Publishing/).waitFor();
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  await save();
+  const added = products[0];
+  await p.locator('article button').first().click();
+  await p.fill('[name=price]', '19000');
+  await save();
+  assert.equal(products[0].price, 19000);
+  assert.equal(products[0].id, added.id);
+  assert.notEqual(products[0].photo, added.photo);
+  await p.locator('article button').first().click();
+  p.on('dialog', (d) => d.accept());
+  await p.click('#remove');
+  await p.getByText(/Saved\. Publishing/).waitFor();
+  assert.deepEqual(products, items);
+  assert.equal(updates, 3);
+  const storage = await p.evaluate(() => JSON.stringify(localStorage));
+  assert(!storage.includes(token) && !storage.includes(password));
+  await p.close();
+});

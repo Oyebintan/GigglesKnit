@@ -40,6 +40,7 @@ export type Collection = keyof typeof collections;
 export const categories = Object.keys(collections) as Collection[];
 type Item = {
   id: string;
+  photo?: string;
   name: string;
   price: number;
   color: string;
@@ -52,7 +53,7 @@ const items: Item[] = catalog as Item[];
 export const products = items.map((item) => ({
   ...item,
   path: local('/products/' + item.id + '/'),
-  image: local('/images/' + item.id + '.webp'),
+  image: local('/images/' + (item.photo ?? item.id + '.webp')),
   sizes:
     item.category === 'hats' ? ['One size', 'Custom'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'],
 }));

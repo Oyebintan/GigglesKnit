@@ -2,7 +2,7 @@ name: Publish catalogue
 on:
   push:
     branches: [main]
-    paths: ['src/products.json','public/images/**']
+    paths: ['src/products.json', 'public/images/**', 'public/admin/**']
   workflow_dispatch:
 permissions:
   contents: write
