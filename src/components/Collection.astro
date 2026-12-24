@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import { categories, collections, selection, products, type Collection } from '../catalog';
 import Layout from '../layouts/Layout.astro';
 import Products from './Products.astro';
@@ -45,7 +46,7 @@ const schema = [
     </div>
     <div class="filters">
       {urls.map(([label, path]) => (
-        <a href={path} aria-current={Astro.url.pathname === path ? 'page' : undefined}>
+        <a href={local(path)} aria-current={Astro.url.pathname === local(path) ? 'page' : undefined}>
           {label}
         </a>
       ))}

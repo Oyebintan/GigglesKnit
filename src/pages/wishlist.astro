@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import Layout from '../layouts/Layout.astro';
 import Products from '../components/Products.astro';
 import { products } from '../catalog';
@@ -18,7 +19,7 @@ import { Heart, ArrowRight } from '@lucide/astro';
     <div class="empty" id="no-saved" hidden>
       <Heart size={40} />
       <h3>Tap a heart to save a favourite.</h3>
-      <a class="cta" href="/shop/">
+      <a class="cta" href={local('/shop/')}>
         Explore the shop <ArrowRight />
       </a>
     </div>

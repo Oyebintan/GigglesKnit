@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import Guide from '../components/Guide.astro';
 ---
 
@@ -28,8 +29,8 @@ import Guide from '../components/Guide.astro';
   </p>
   <h2>Can I request a different fit?</h2>
   <p>
-    Select “Custom” on the product page. Check our <a href="/size-guide/">measurement guide</a> and send
-    your preferred fit in the chat. We’ll confirm any extra cost before you commit.
+    Select “Custom” on the product page. Check our <a href={local('/size-guide/')}>measurement guide</a>{' '}
+    and send your preferred fit in the chat. We’ll confirm any extra cost before you commit.
   </p>
   <h2 id="care">How should I care for my knitwear?</h2>
   <p>

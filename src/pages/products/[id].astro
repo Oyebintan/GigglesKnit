@@ -1,4 +1,5 @@
 ---
+import { local } from '../../path';
 import Layout from '../../layouts/Layout.astro';
 import Products from '../../components/Products.astro';
 import { products, collections, money, whatsapp } from '../../catalog';
@@ -8,8 +9,8 @@ export const getStaticPaths = () =>
 const p = Astro.props.product;
 const href = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const trail = [
-  ['Home', '/'],
-  [collections[p.category][0], '/collections/' + p.category + '/'],
+  ['Home', local('/')],
+  [collections[p.category][0], local('/collections/' + p.category + '/')],
   [p.name, p.path],
 ];
 const schema = [
@@ -28,7 +29,7 @@ const schema = [
       priceCurrency: 'NGN',
       price: p.price,
       itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@id': href('/#store') },
+      seller: { '@id': href(local('/#store')) },
     },
   },
   {
@@ -97,7 +98,7 @@ const ask = whatsapp(
         <form id="purchase" data-product={p.id}>
           <div class="between">
             <strong id="choose">Choose size</strong>
-            <a class="under" href="/size-guide/">
+            <a class="under" href={local('/size-guide/')}>
               Size guide
             </a>
           </div>

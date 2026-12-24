@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import {
   Search,
   Heart,
@@ -24,15 +25,15 @@ interface Props {
   noindex?: boolean;
   schema?: object[];
 }
-const { title, description, image = '/images/campaign.webp', noindex, schema = [] } = Astro.props;
+const { title, description, image = local('/images/campaign.webp'), noindex, schema = [] } = Astro.props;
 const href = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const canonical = href(Astro.url.pathname);
 const org = {
   '@type': 'OnlineStore',
-  '@id': href('/#store'),
+  '@id': href(local('/#store')),
   name: 'GiggleKnit',
-  url: href('/'),
-  logo: href('/yarn.svg'),
+  url: href(local('/')),
+  logo: href(local('/yarn.svg')),
   telephone: '+2347017669954',
   currenciesAccepted: 'NGN',
 };
@@ -64,7 +65,7 @@ const support = [
     <meta name="theme-color" content="#922044" />
     {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/yarn.svg" />
+    <link rel="icon" type="image/svg+xml" href={local('/yarn.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GiggleKnit" />
     <meta property="og:title" content={title} />
@@ -94,8 +95,8 @@ const support = [
         <button class="mobile" data-open="navigation" aria-label="Open menu">
           <Menu />
         </button>
-        <a class="brand" href="/">
-          <img width="44" height="40" src="/yarn.svg" alt="" />
+        <a class="brand" href={local('/')}>
+          <img width="44" height="40" src={local('/yarn.svg')} alt="" />
           GiggleKnit
         </a>
         <nav aria-label="Main">
@@ -105,12 +106,12 @@ const support = [
             </summary>
             <div>
               {shopLinks.map(([label, url]) => (
-                <a href={url}>{label}</a>
+                <a href={local(url)}>{label}</a>
               ))}
             </div>
           </details>
           {nav.map(([label, url]) => (
-            <a aria-current={url === Astro.url.pathname ? 'page' : undefined} href={url}>
+            <a aria-current={local(url) === Astro.url.pathname ? 'page' : undefined} href={local(url)}>
               {label}
             </a>
           ))}
@@ -119,7 +120,7 @@ const support = [
           <button data-open="search" aria-label="Search products">
             <Search />
           </button>
-          <a href="/wishlist/" aria-label="Wishlist" id="wishlist">
+          <a href={local('/wishlist/')} aria-label="Wishlist" id="wishlist">
             <Heart />
           </a>
           <button data-open="bag" aria-label="Shopping bag">
@@ -136,8 +137,8 @@ const support = [
       <div class="wrap">
         <div class="footcols">
           <div>
-            <a class="brand" href="/">
-              <img width="44" height="40" src="/yarn.svg" alt="" />
+            <a class="brand" href={local('/')}>
+              <img width="44" height="40" src={local('/yarn.svg')} alt="" />
               GiggleKnit
             </a>
             <p>
@@ -152,19 +153,19 @@ const support = [
           <div>
             <h3>Shop</h3>
             {shopLinks.map(([label, url]) => (
-              <a href={url}>{label}</a>
+              <a href={local(url)}>{label}</a>
             ))}
           </div>
           <div>
             <h3>GiggleKnit</h3>
-            <a href="/our-story/">Our story</a>
-            <a href="/wishlist/">Wishlist</a>
+            <a href={local('/our-story/')}>Our story</a>
+            <a href={local('/wishlist/')}>Wishlist</a>
             <a href={chat}>Contact us</a>
           </div>
           <div>
             <h3>Customer care</h3>
             {support.map(([label, url]) => (
-              <a href={url}>{label}</a>
+              <a href={local(url)}>{label}</a>
             ))}
           </div>
         </div>
@@ -188,7 +189,7 @@ const support = [
           ['Wishlist', '/wishlist/'],
           ['Help', '/help/'],
         ].map(([label, url]) => (
-          <a class="between menurow" href={url}>
+          <a class="between menurow" href={local(url)}>
             {label}
             <ArrowRight size={18} />
           </a>
@@ -228,7 +229,7 @@ const support = [
         <div id="empty-bag" class="empty">
           <ShoppingBag size={40} />
           <h3>Your bag is empty</h3>
-          <a href="/shop/" class="cta">
+          <a href={local('/shop/')} class="cta">
             Explore the shop <ArrowRight />
           </a>
         </div>

@@ -1,3 +1,4 @@
+import { local } from './path';
 export const phone = '2347017669954';
 export const whatsapp = (message: string) =>
   'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
@@ -176,8 +177,8 @@ const items: Item[] = [
 ];
 export const products = items.map((item) => ({
   ...item,
-  path: '/products/' + item.id + '/',
-  image: '/images/' + item.id + '.webp',
+  path: local('/products/' + item.id + '/'),
+  image: local('/images/' + item.id + '.webp'),
   sizes:
     item.category === 'hats' ? ['One size', 'Custom'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'],
 }));
@@ -186,12 +187,14 @@ export function selection(key: Collection) {
   return products.filter((p) => (key === 'new-in' ? p.fresh : p.category === key || p.fit === key));
 }
 export const indexable = [
-  '/',
-  '/shop/',
-  '/our-story/',
-  '/help/',
-  '/size-guide/',
-  '/privacy/',
-  ...categories.map((id) => '/collections/' + id + '/'),
+  ...[
+    '/',
+    '/shop/',
+    '/our-story/',
+    '/help/',
+    '/size-guide/',
+    '/privacy/',
+    ...categories.map((id) => '/collections/' + id + '/'),
+  ].map(local),
   ...products.map((p) => p.path),
 ];

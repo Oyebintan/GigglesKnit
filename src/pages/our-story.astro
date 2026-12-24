@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import Layout from '../layouts/Layout.astro';
 import { ArrowRight } from '@lucide/astro';
 ---
@@ -9,7 +10,7 @@ import { ArrowRight } from '@lucide/astro';
 >
   <section class="wrap section">
     <img
-      src="/images/campaign.webp"
+      src={local('/images/campaign.webp')}
       width="2042"
       height="770"
       alt="Crocheted daisies and a hand-stitched stripe pattern on two GiggleKnit designs"
@@ -32,7 +33,7 @@ import { ArrowRight } from '@lucide/astro';
         We make each piece to order. Choose a design and send your bag to us on WhatsApp. We’ll talk
         through measurements, colour and timing before we pick up the yarn.
       </p>
-      <a class="cta" href="/shop/">
+      <a class="cta" href={local('/shop/')}>
         Shop collection <ArrowRight size={20} />
       </a>
     </article>

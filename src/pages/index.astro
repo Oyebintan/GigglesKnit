@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import Layout from '../layouts/Layout.astro';
 import Products from '../components/Products.astro';
 import { products, money, selection, collections, type Collection } from '../catalog';
@@ -17,7 +18,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     <div class="campaign">
       <img
         fetchpriority="high"
-        src="/images/campaign.webp"
+        src={local('/images/campaign.webp')}
         alt="Burgundy Daisy Crochet Set and unisex Dune Stripe Shirt on linen mannequins"
         width="2042"
         height="770"
@@ -50,7 +51,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
           </em>
         </h1>
         <p>From crochet bikinis to unisex shirts, each piece is made by hand, just for you.</p>
-        <a class="cta" href="/shop/">
+        <a class="cta" href={local('/shop/')}>
           Shop collection <ArrowRight size={21} />
         </a>
       </div>
@@ -69,7 +70,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
           />
         </svg>
       </h2>
-      <a href="/collections/new-in/" class="under">
+      <a href={local('/collections/new-in/')} class="under">
         View all <ArrowRight size={18} />
       </a>
     </div>
@@ -107,7 +108,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     <h2>Shop by category</h2>
     <div>
       {groups.map((g, i) => (
-        <a href={'/collections/' + g + '/'}>
+        <a href={local('/collections/' + g + '/')}>
           <img loading="lazy" src={photos[i].image} alt="" width="555" height="692" />
           <span class="between">
             {collections[g][0]}
@@ -126,7 +127,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
       Every piece starts with a conversation. Tell us how you like your fit, and we’ll take it from
       there, stitch by stitch.
     </p>
-    <a class="under" href="/our-story/">
+    <a class="under" href={local('/our-story/')}>
       Meet GiggleKnit <ArrowRight size={18} />
     </a>
   </section>

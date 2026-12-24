@@ -1,4 +1,5 @@
 ---
+import { local } from '../path';
 import Layout from '../layouts/Layout.astro';
 import { ArrowRight } from '@lucide/astro';
 ---
@@ -9,7 +10,7 @@ import { ArrowRight } from '@lucide/astro';
     <h1>Page not found</h1>
     <p>Try searching for a piece or browse the full collection.</p>
     <br />
-    <a href="/shop/" class="cta">
+    <a href={local('/shop/')} class="cta">
       Shop collection <ArrowRight />
     </a>
   </div>

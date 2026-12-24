@@ -9,7 +9,8 @@ const site =
   env.CF_PAGES_URL;
 const preview = process.env.CODEX_PREVIEW_HOST;
 export default defineConfig({
-  site,
+  site: site ? new URL(site).origin : undefined,
+  base: site ? new URL(site).pathname : '/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   vite: {

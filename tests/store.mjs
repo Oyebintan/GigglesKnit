@@ -6,6 +6,11 @@ import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = resolve('dist');
+const base = new URL(process.env.SITE_URL || 'http://localhost').pathname.replace(/\/$/, '');
+function relativePath(path) {
+  assert(path.startsWith(base + '/'), 'Link outside project base: ' + path);
+  return path.slice(base.length);
+}
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -17,7 +22,11 @@ const types = {
 const csp = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)[1];
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
-  const file = resolve(root, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
+  if (!path.startsWith(base + '/')) {
+    res.writeHead(404).end();
+    return;
+  }
+  const file = resolve(root, '.' + relativePath(path) + (path.endsWith('/') ? 'index.html' : ''));
   if (!file.startsWith(root + sep) || !existsSync(file)) {
     res.writeHead(404).end();
     return;
@@ -49,7 +58,7 @@ async function pageAt(width, path = '/', reducedMotion = 'reduce') {
   p.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
   });
-  await p.goto(path);
+  await p.goto(base + path);
   return p;
 }
 test('every sitemap page has accessible HTML, local links, metadata and structured data', async () => {
@@ -59,7 +68,7 @@ test('every sitemap page has accessible HTML, local links, metadata and structur
   const prices = [];
   const titles = new Set();
   for (const url of urls) {
-    const html = readFileSync('dist' + url.pathname + 'index.html', 'utf8');
+    const html = readFileSync('dist' + relativePath(url.pathname) + 'index.html', 'utf8');
     assert.equal(html.match(/<h1[ >]/g)?.length, 1, url.pathname);
     const title = html.match(/<title>(.+?)<\/title>/)[1];
     assert(!titles.has(title));
@@ -70,10 +79,10 @@ test('every sitemap page has accessible HTML, local links, metadata and structur
     assert.equal(new URL(canonical, url).href, url.href);
     if (process.env.SITE_URL) assert.equal(canonical, new URL(url.pathname, process.env.SITE_URL).href);
     for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) {
-      assert(existsSync('dist' + link + (link.endsWith('/') ? 'index.html' : '')), link);
+      assert(existsSync('dist' + relativePath(link) + (link.endsWith('/') ? 'index.html' : '')), link);
     }
     const json = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
-    if (url.pathname.startsWith('/products/')) {
+    if (relativePath(url.pathname).startsWith('/products/')) {
       const item = json['@graph'].find((x) => x['@type'] === 'Product');
       prices.push(item.offers.price);
       assert.equal(item.offers.priceCurrency, 'NGN');
@@ -101,7 +110,7 @@ test('hero, motion pause, size validation, bag persistence and WhatsApp checkout
   await p.locator('[data-change="1"]').click();
   assert.equal(await p.locator('#amount').textContent(), '₦130,000');
   await p.keyboard.press('Escape');
-  await p.goto('/products/ruby-beanie/');
+  await p.goto(base + '/products/ruby-beanie/');
   await p.getByText('Add to bag').click();
   await p.reload();
   await p.locator('[data-open=bag]').click();
@@ -134,19 +143,19 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
   assert.equal(await p.locator('#results a').count(), 2);
   await p.locator('#results a').first().click();
   await p.locator('[data-open=navigation]').click();
-  await p.locator('#navigation a[href="/shop/"]').click();
+  await p.locator('#navigation a[href$="/shop/"]').click();
   await p.selectOption('#sort', '1');
   assert.equal(await p.locator('.card').first().getAttribute('data-price'), '7000');
   await p.selectOption('#sort', '-1');
   assert.equal(await p.locator('.card').first().getAttribute('data-price'), '80000');
-  await p.locator('.filters a[href="/collections/unisex/"]').click();
+  await p.locator('.filters a[href$="/collections/unisex/"]').click();
   assert.equal(await p.locator('.card').count(), 5);
   await p.close();
 });
 test('no horizontal page overflow at narrow, tablet and desktop widths', async () => {
   const p = await pageAt(320);
   for (const path of ['/', '/shop/', '/products/bloom-cardigan/', '/help/']) {
-    await p.goto(path);
+    await p.goto(base + path);
     await p.evaluate(() => document.fonts.ready);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 850 });
