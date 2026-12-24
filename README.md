@@ -19,30 +19,17 @@ Open <http://localhost:4321/>. The wishlist and bag use browser storage. The cat
 
 ## Mobile studio
 
-Open [the owner dashboard](https://oyebintan.github.io/GigglesKnit/admin/) on a trusted phone over HTTPS. The static sign-in screen is public. GitHub checks the credential and enforces repository write permissions on every commit. Only Oyebintan should have write access. The UI checks the numeric owner ID, but GitHub permissions are the security boundary. Do not add other writers or host untrusted scripts anywhere on the same github.io origin.
+Open [the owner dashboard](https://oyebintan.github.io/GigglesKnit/admin/) on a phone or computer. Sign in with your Supabase Auth email and password. Sign out when finished. Reloading or 15 minutes of inactivity locks the editor. Revoke any old studio tokens in [GitHub settings](https://github.com/settings/personal-access-tokens).
 
-1. Sign in as Oyebintan on GitHub. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) named GiggleKnit phone with a short expiration. Choose Oyebintan, **Only select repositories → GigglesKnit**, then **Repository permissions → Contents → Read and write**. Keep the automatic metadata permission. No workflow or admin permission is needed.
-2. Paste the token only into the verified studio page. Never send it in chat. Set a unique password of at least 12 characters and tap **Unlock catalogue**. Each browser needs setup once. The password encrypts the token locally with PBKDF2 and AES-GCM. GitHub issues the underlying credential, which can write repository contents beyond the catalogue. Use a password manager.
-3. Tap **Add design** or **Edit**. Photos are centre-cropped to 4:5 JPEG. Check the preview, then **Save & publish**. **Remove design** asks for confirmation. At least one design must remain. Old photo files remain public for existing orders. The campaign banner is independent.
-4. Check [Publishing](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml). A save creates a commit on main. GitHub Actions rebuilds the storefront, sitemap and product pages and publishes through gh-pages. Allow a few minutes for caches. If another edit intervenes, reload and reapply your changes. A failed build leaves the previous published site in place. Re-run the workflow after resolving any error.
-5. Lock when finished. The page locks after 15 minutes of inactivity. For a lost phone or compromised credential, revoke it in [GitHub settings](https://github.com/settings/personal-access-tokens). For expiration or a forgotten password, revoke the old token, choose **Forget this device**, and repeat setup. Clearing browser storage removes local access.
+The Supabase project administrator creates the designated account once in [Authentication → Users](https://supabase.com/dashboard/project/xwsivzqwxqiezojvhusa/auth/users) using Add user → Create new user and Auto Confirm User. The email must match the private owner record. The app has no sign-up form. The sign-in screen is public. Owner membership is enforced by database and Storage policies. Never put service keys or passwords in this repository.
 
-Pull main before working locally so mobile edits are preserved. After pushing catalogue changes, let the workflow publish automatically.
+Use **Add design** or **Edit** and check the 4:5 preview before saving. Images upload to Supabase Storage. Saving checks the catalogue revision to prevent overwriting edits made on another phone. If a conflict occurs, reload and repeat the edit. Removing a product keeps previously shared photo files available. The campaign banner is separate.
 
-## Local catalogue dashboard
+[GitHub Actions](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml) checks Supabase every 10 minutes. GitHub may delay or skip scheduled runs and disables schedules on public repositories after 60 days of inactivity. Use Run workflow to sync manually if needed. On changes it validates the products and photos, rebuilds the pages and sitemap and pushes an updated snapshot and release together. The shop can serve its last published version even if Supabase is unavailable.
 
-After installing dependencies, run `npm run admin` and open <http://127.0.0.1:4322/> on the same computer. Use a trusted computer and stop the editor with Ctrl+C when finished. It binds only to loopback. Never forward this port or host the editor publicly.
+## Development
 
-Add a design with a unique name, price, colour, category, fit, description and a JPEG, PNG or WebP under 10 MB. Photos are cropped to 4:5 and saved as WebP. Check the crop before publishing. Removing a design updates [src/products.json](src/products.json) and keeps its photo so shared photo links still work. Keep at least one design. The homepage campaign photograph is separate and does not change automatically.
-
-Check your changes with `npm run dev`. Review the changes before publishing from the repository with GitHub write access.
-
-```sh
-git add src/products.json public/images
-git diff --cached --stat
-git commit -m "Update GiggleKnit catalogue"
-git push origin main
-```
+Supabase is the source of truth. The local editor is only for offline experiments. Its changes are overwritten by the next sync. Use a clean checkout and run `node scripts/pull-catalog.mjs` before testing the cloud catalogue. For a new project apply the SQL files in supabase (catalog first), provision the single private owner email and seed store_catalog row 1 with the current products. Configure the public URL and publishable key in public/admin/config.js and update the allowed project host in the admin CSP and tests.
 
 ## How ordering works
 
@@ -67,7 +54,7 @@ There is no payment processor, stock reservation or order database. The chat is 
 | [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles       |
 | [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file       |
 
-For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices, search terms and test counts when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
+Manage live designs through the mobile studio.
 
 ## Test a release
 

@@ -43,7 +43,10 @@ const server = createServer((req, res) => {
   res.writeHead(200, {
     'Content-Type': types[extname(file)] || 'text/plain',
     'Content-Security-Policy': path.includes('/admin/')
-      ? csp.replace("default-src 'self'", "default-src 'self'; connect-src https://api.github.com")
+      ? csp.replace(
+          "default-src 'self'",
+          "default-src 'self'; connect-src https://xwsivzqwxqiezojvhusa.supabase.co",
+        )
       : csp,
   });
   res.end(readFileSync(file));
@@ -232,48 +235,53 @@ test('warm charcoal surfaces, quick add and size changes in the bag', { skip: !d
   await p.close();
 });
 
-test('mobile studio rejects other users, unlocks and publishes atomic catalogue changes', async () => {
+test('mobile studio rejects other users, unlocks and publishes Supabase catalogue changes', async () => {
   const p = await browser.newPage({ baseURL, viewport: { width: 360, height: 780 } });
   p.setDefaultTimeout(5000);
   p.on('pageerror', (e) => errors.push(e.message));
   let owner = false,
     updates = 0,
     products = items;
-  const token = 'github_pat_' + crypto.randomUUID(),
+  const token = crypto.randomUUID(),
     password = crypto.randomUUID();
-  await p.route('https://api.github.com/**', async (route) => {
+  let upload;
+  await p.route('https://xwsivzqwxqiezojvhusa.supabase.co/**', async (route) => {
     const req = route.request(),
-      url = new URL(req.url()).pathname;
-    assert.equal(req.headers().authorization, 'Bearer ' + token);
-    let json = { sha: 'test' };
-    if (url === '/user') json = { id: owner ? 133121642 : 1 };
-    else if (url.endsWith('/commits/main')) json = { sha: 'base', commit: { tree: { sha: 'tree' } } };
-    else if (url.endsWith('/contents/src/products.json'))
-      json = { content: Buffer.from(JSON.stringify(products)).toString('base64') };
-    else if (url.endsWith('/trees')) {
-      const files = req.postDataJSON().tree;
-      products = JSON.parse(files[0].content);
-      if (updates < 2) assert.equal(files[1].path, 'public/images/' + products[0].photo);
-    } else if (url.endsWith('/refs/heads/main')) {
-      assert.equal(req.postDataJSON().force, false);
-      updates++;
+      url = new URL(req.url());
+    let json = {};
+    if (url.pathname.endsWith('/token')) {
+      if (req.postDataJSON().password !== password) return route.fulfill({ status: 400, json: {} });
+      json = { access_token: token };
+    } else {
+      assert.equal(req.headers().authorization, 'Bearer ' + token);
+      if (url.pathname.includes('/store_owners')) json = owner ? [{ user_id: 'owner' }] : [];
+      if (url.pathname.includes('/storage/')) upload = url.pathname.split('/').pop();
+      if (url.pathname.includes('/store_catalog')) {
+        if (req.method() === 'PATCH') {
+          assert.equal(url.searchParams.get('revision'), 'eq.' + (updates + 1));
+          products = req.postDataJSON().products;
+          if (updates < 2) assert.equal(upload, products[0].photo);
+          updates++;
+        }
+        json = [{ products, revision: updates + 1 }];
+      }
     }
     await route.fulfill({ json });
   });
   await p.goto(base + '/admin/');
-  const sign = async (key, first = false) => {
-    if (first) await p.fill('[name=token]', token);
+  const sign = async (key) => {
+    await p.fill('[name=email]', 'studio@example.com');
     await p.fill('[name=password]', key);
     await p.click('#unlock button');
   };
-  await sign(password, true);
+  await sign(password);
   await p.getByText(/Only the store owner/).waitFor();
   assert.equal(updates, 0);
   owner = true;
-  await sign(password, true);
+  await sign(password);
   await p.click('#lock');
   await sign('wrong-password');
-  await p.getByText(/Incorrect password/).waitFor();
+  await p.getByText(/Incorrect email/).waitFor();
   await sign(password);
   await p.click('#add');
   for (const [field, value] of Object.entries({
