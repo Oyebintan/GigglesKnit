@@ -1,0 +1,8 @@
+---
+import Collection from '../../components/Collection.astro';
+import { categories } from '../../catalog';
+export const getStaticPaths = () =>
+  categories.map((key) => ({ params: { key }, props: { category: key } }));
+---
+
+<Collection category={Astro.props.category} />

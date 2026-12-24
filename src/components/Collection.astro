@@ -1,0 +1,131 @@
+---
+import { categories, collections, selection, products, type Collection } from '../catalog';
+import Layout from '../layouts/Layout.astro';
+import Products from './Products.astro';
+import { ArrowDownUp } from '@lucide/astro';
+interface Props {
+  category?: Collection;
+}
+const { category } = Astro.props;
+const [name, description] = category
+  ? collections[category]
+  : [
+      'Shop all',
+      'Browse handmade knitwear and crochet clothing in Nigeria. Shop tops, shirts, bikinis, dresses, sets and hats from ₦7,000 to ₦80,000.',
+    ];
+const items = category ? selection(category) : products;
+const urls = [
+  ['Shop all', '/shop/'],
+  ...categories.map((c) => [collections[c][0], '/collections/' + c + '/']),
+];
+const schema = [
+  {
+    '@type': 'ItemList',
+    name,
+    itemListElement: items.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: Astro.site ? new URL(p.path, Astro.site).href : p.path,
+      name: p.name,
+    })),
+  },
+];
+---
+
+<Layout
+  title={name + ' | Handmade Crochet & Knitwear | GiggleKnit'}
+  description={description}
+  image={items[0].image}
+  schema={schema}
+>
+  <section class="wrap section">
+    <div class="intro">
+      <h1>{name}</h1>
+      <p>{description}</p>
+    </div>
+    <div class="filters">
+      {urls.map(([label, path]) => (
+        <a href={path} aria-current={Astro.url.pathname === path ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </div>
+    <div class="between tools">
+      <span>{items.length} pieces</span>
+      <label class="row">
+        <ArrowDownUp size={16} />
+        <select id="sort" aria-label="Sort products">
+          <option value="0">Featured</option>
+          <option value="1">Price, low to high</option>
+          <option value="-1">Price, high to low</option>
+        </select>
+      </label>
+    </div>
+    <Products items={items} eager />
+  </section>
+</Layout>
+<script>
+  const sort = document.querySelector<HTMLSelectElement>('#sort')!;
+  const grid = document.querySelector<HTMLElement>('.products')!;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+  function reorder() {
+    const order = Number(sort.value);
+    grid.append(
+      ...cards.slice().sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * order),
+    );
+  }
+  sort.onchange = reorder;
+  window.addEventListener('pageshow', reorder);
+</script>
+<style>
+  .section {
+    padding-top: clamp(18px, 2.5vw, 48px);
+  }
+  .intro {
+    margin-bottom: 26px;
+  }
+  .intro p {
+    margin-top: 10px;
+  }
+  .filters {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .filters a {
+    border-radius: 28px;
+    padding: 10px 20px;
+    border: 1px solid #dacbbf;
+    font-size: 15px;
+  }
+  .filters a[aria-current],
+  .filters a:hover {
+    background: var(--berry);
+    border-color: var(--wine);
+    color: white;
+  }
+  .tools {
+    margin: 24px 0 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  select {
+    background: transparent;
+    border: none;
+  }
+  @media (max-width: 760px) {
+    .filters {
+      gap: 7px;
+    }
+    .filters a {
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+    .tools {
+      margin: 22px 0 16px;
+      padding-top: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Products from '../components/Products.astro';
+import { products } from '../catalog';
+import { Heart, ArrowRight } from '@lucide/astro';
+---
+
+<Layout
+  title="Your wishlist | GiggleKnit"
+  description="Your saved GiggleKnit pieces on this device."
+  noindex
+>
+  <section data-wishlist class="wrap section">
+    <div class="intro">
+      <h1>Your wishlist</h1>
+      <p>Saved on this device</p>
+    </div>
+    <div class="empty" id="no-saved" hidden>
+      <Heart size={40} />
+      <h3>Tap a heart to save a favourite.</h3>
+      <a class="cta" href="/shop/">
+        Explore the shop <ArrowRight />
+      </a>
+    </div>
+    <Products items={products} />
+  </section>
+</Layout>

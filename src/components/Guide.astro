@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { chat } from '../catalog';
+import { MessageCircle } from '@lucide/astro';
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<Layout title={title + ' | GiggleKnit'} description={description}>
+  <article class="section wrap">
+    <div class="intro">
+      <p class="eyebrow">Customer care</p>
+      <h1>{title}</h1>
+    </div>
+    <slot />
+    <a class="cta" href={chat}>
+      <MessageCircle size={21} />
+      Chat on WhatsApp
+    </a>
+  </article>
+</Layout>
+<style>
+  article {
+    max-width: 740px;
+  }
+  article :global(h2) {
+    font-size: 28px;
+    margin: 36px 0 14px;
+  }
+  article :global(p:not(.eyebrow)),
+  article :global(li) {
+    margin: 12px 0;
+    line-height: 1.75;
+    color: #503a32;
+  }
+  article :global(a:not(.cta)) {
+    color: var(--wine);
+    text-decoration: underline;
+  }
+  .cta {
+    margin-top: 26px;
+    gap: 10px;
+  }
+</style>

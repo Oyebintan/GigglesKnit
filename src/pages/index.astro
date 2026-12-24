@@ -1,0 +1,566 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Products from '../components/Products.astro';
+import { products, money, selection, collections, type Collection } from '../catalog';
+import { ArrowRight, ArrowUpRight, Plus, Pause, Play } from '@lucide/astro';
+const campaignPiece = (id: string) => products.find((p) => p.id === id)!;
+const feature = ['daisy-set', 'dune-shirt'].map(campaignPiece);
+const photos = ['dune-shirt', 'daisy-set', 'shell-bikini', 'ruby-beanie'].map(campaignPiece);
+const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
+---
+
+<Layout
+  title="GiggleKnit | Handmade Crochet & Unisex Knitwear in Nigeria"
+  description="Shop GiggleKnit’s made-to-order crochet tops, matching sets, bikinis, unisex shirts and hats. Handmade in Nigeria from ₦7,000. Order on WhatsApp."
+>
+  <section class="hero">
+    <div class="campaign">
+      <img
+        fetchpriority="high"
+        src="/images/campaign.webp"
+        alt="Burgundy Daisy Crochet Set and unisex Dune Stripe Shirt on linen mannequins"
+        width="2042"
+        height="770"
+      />
+      {feature.map((p) => (
+        <a class="hotspot" href={p.path} aria-label={'Shop ' + p.name}>
+          <Plus size={21} />
+          <span>
+            {p.name}
+            <b>{money(p.price)}</b>
+          </span>
+        </a>
+      ))}
+    </div>
+    <div class="wrap">
+      <div class="copy">
+        <h1>
+          <span>Knitwear for</span>{' '}
+          <em>
+            every body.
+            <svg class="thread" aria-hidden="true" viewBox="0 0 360 62" fill="none">
+              <path
+                pathLength="1"
+                d="M3 54C49 36 120 26 186 36S267 53 289 38C308 24 299 3 288 7C278 11 280 22 282 26C284 13 267 10 265 21C262 36 292 46 311 33Q331 17 356 20"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="3.2"
+              />
+            </svg>
+          </em>
+        </h1>
+        <p>From crochet bikinis to unisex shirts, each piece is made by hand, just for you.</p>
+        <a class="cta" href="/shop/">
+          Shop collection <ArrowRight size={21} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap fresh">
+    <div class="between heading">
+      <h2>
+        Fresh off the hook
+        <svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
+          <path
+            d="M5 20Q7 12 6 5M14 23L25 9M18 31L33 26"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+      </h2>
+      <a href="/collections/new-in/" class="under">
+        View all <ArrowRight size={18} />
+      </a>
+    </div>
+    <Products items={selection('new-in').slice(0, 4)} eager />
+  </section>
+  <div class="ribbon">
+    <div class="track" aria-hidden="true">
+      {[0, 1, 2, 3].map(() => (
+        <div>
+          {[
+            'Handmade in Nigeria',
+            'Made to order',
+            'Knitwear for every body',
+            'The GiggleKnit collection',
+          ].map((label) => (
+            <span>
+              {label}
+              <svg viewBox="-20 -20 40 40" width="26" height="26">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <ellipse cx="0" cy="-10" rx="4" ry="9" transform={'rotate(' + 45 * i + ')'} />
+                ))}
+                <circle r="3" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+    <button data-motion aria-label="Pause animations" aria-pressed="false">
+      <Pause size={15} />
+      <Play size={15} />
+    </button>
+  </div>
+  <section class="wrap groups">
+    <h2>Shop by category</h2>
+    <div>
+      {groups.map((g, i) => (
+        <a href={'/collections/' + g + '/'}>
+          <img loading="lazy" src={photos[i].image} alt="" width="555" height="692" />
+          <span class="between">
+            {collections[g][0]}
+            <ArrowUpRight />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="note">
+    <p class="eyebrow">Our story</p>
+    <h2>
+      From our hands <em>to yours.</em>
+    </h2>
+    <p>
+      Every piece starts with a conversation. Tell us how you like your fit, and we’ll take it from
+      there, stitch by stitch.
+    </p>
+    <a class="under" href="/our-story/">
+      Meet GiggleKnit <ArrowRight size={18} />
+    </a>
+  </section>
+</Layout>
+<style>
+  .hero {
+    position: relative;
+    background: linear-gradient(140deg, #ffdfdc, #fff0df 55%, #ffd4b9);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .campaign {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .campaign:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 4% 105%, #ffd0c4bc, transparent 48%),
+      linear-gradient(100deg, #fff4e59c, #ffece474 35%, transparent 62%),
+      linear-gradient(75deg, #f981920f, transparent);
+  }
+  .campaign img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 46%;
+  }
+  .hero .wrap {
+    display: flex;
+    align-items: center;
+    min-height: clamp(490px, 38.5vw, 760px);
+    pointer-events: none;
+  }
+  .copy {
+    padding: 44px 0 48px 2.7%;
+    width: 48%;
+  }
+  .copy h1 {
+    font-size: clamp(70px, 6.65vw, 130px);
+    line-height: 1.01;
+    letter-spacing: -0.047em;
+    font-weight: 500;
+  }
+  .copy h1 span,
+  .copy em {
+    display: block;
+    width: max-content;
+  }
+  .copy em {
+    position: relative;
+    letter-spacing: -0.045em;
+    line-height: 1.4;
+    margin: -0.19em 0 -0.19em -0.045em;
+    padding-right: 0.08em;
+    color: var(--wine);
+    background: linear-gradient(107deg, #6d173e 0%, #b72e50 49%, #8f1f45 92%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .thread {
+    position: absolute;
+    width: 78%;
+    bottom: -0.17em;
+    right: -0.97em;
+    color: #bc455c;
+    transform: rotate(-3deg);
+  }
+  .thread path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .copy p {
+    font-size: clamp(16px, 1.2vw, 21px);
+    line-height: 1.5;
+    max-width: 24em;
+    margin: 2.36em 0 1.6em;
+    text-wrap: balance;
+  }
+  .copy a {
+    pointer-events: auto;
+  }
+  .hotspot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    background: #fffdf7;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 7px #ffffff5e,
+      0 1px 9px #38150933;
+    top: 54%;
+    left: 56%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    color: var(--wine);
+    transition: box-shadow 0.2s;
+  }
+  .hotspot:last-child {
+    left: 84%;
+    top: 41%;
+  }
+  .hotspot span {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    bottom: calc(100% + 14px);
+    white-space: nowrap;
+    font-size: 14px;
+    background: var(--paper);
+    padding: 10px 14px;
+    border-radius: 6px;
+    transition: opacity 0.2s;
+  }
+  .hotspot b {
+    display: block;
+    font-weight: 600;
+    color: var(--wine);
+    margin-top: 3px;
+  }
+  .hotspot::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hotspot :global(svg) {
+    transition: transform 0.35s;
+  }
+  .hotspot:is(:hover, :focus-visible) :global(svg) {
+    transform: rotate(90deg);
+  }
+  .hotspot:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #2e121b1c;
+  }
+  .ribbon {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(98deg, #ffede5, #ffe0e8, #fff2da);
+    border-block: 1px solid #f6dedc;
+    margin: 38px 0 15px;
+    color: var(--wine);
+  }
+  .track,
+  .track > div,
+  .track span {
+    display: flex;
+    align-items: center;
+    flex: none;
+    width: max-content;
+  }
+  .track span {
+    font: italic 500 clamp(19px, 1.6vw, 32px) var(--serif);
+    gap: 3vw;
+    padding: 20px 3vw 20px 0;
+    letter-spacing: -0.025em;
+  }
+  .track svg {
+    fill: #c4445a;
+  }
+  .ribbon button {
+    position: absolute;
+    right: 2%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--paper);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    box-shadow: 0 2px 10px #44032926;
+  }
+  .ribbon button[aria-pressed='false'] :global(svg:last-child),
+  .ribbon button[aria-pressed='true'] :global(svg:first-child) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon button {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .campaign img {
+      transform-origin: 62% 52%;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .copy h1 span,
+    .copy em,
+    .copy p,
+    .copy a {
+      animation: arrive 0.72s cubic-bezier(0.18, 0.7, 0.22, 1) backwards;
+    }
+    .copy em {
+      animation-delay: 0.1s;
+    }
+    .copy p {
+      animation-delay: 0.21s;
+    }
+    .copy a {
+      animation-delay: 0.3s;
+    }
+    .thread path {
+      animation: stitch 1.6s 0.45s cubic-bezier(0.25, 0.65, 0.38, 1) backwards;
+    }
+    .hotspot::after {
+      animation: ripple 3s ease-out infinite;
+    }
+    .hotspot:last-child::after {
+      animation-delay: 1.5s;
+    }
+    .track {
+      animation: scroll 32s linear infinite;
+    }
+    .track svg {
+      animation: spin 11s linear infinite;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes scroll {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+  @keyframes stitch {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.045);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes ripple {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.82);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.52);
+    }
+  }
+  .hotspot:hover {
+    box-shadow: 0 0 0 10px #ffffff66;
+  }
+  .fresh,
+  .groups {
+    padding-block: clamp(40px, 3.8vw, 76px) 25px;
+  }
+  .heading,
+  .groups h2 {
+    margin-bottom: 28px;
+  }
+  .heading h2 {
+    position: relative;
+  }
+  .heading h2 svg {
+    position: absolute;
+    left: 100%;
+    top: -0.17em;
+    width: 0.75em;
+    margin-left: 0.16em;
+    color: var(--wine);
+  }
+  .groups > div {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+  .groups a {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .groups img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s;
+  }
+  .groups a:hover img {
+    transform: scale(1.04);
+  }
+  .groups span {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 60px 8% 8%;
+    background: linear-gradient(transparent, #210a06b8);
+    color: white;
+    font: 500 clamp(22px, 2vw, 36px)/1.1 var(--serif);
+    letter-spacing: -0.04em;
+  }
+  .note {
+    padding: 80px 6%;
+    margin-top: 50px;
+    background:
+      radial-gradient(ellipse at bottom left, #ffded8, transparent 68%),
+      linear-gradient(125deg, #fff9ef, #fbe1eb);
+    text-align: center;
+  }
+  .note p:not(.eyebrow) {
+    max-width: 430px;
+    margin: 22px auto;
+  }
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .copy {
+      padding-left: 0;
+    }
+    .copy h1 {
+      font-size: 7.35vw;
+    }
+    .copy p {
+      max-width: 21em;
+    }
+    .hero .wrap {
+      min-height: 440px;
+    }
+    .campaign img {
+      object-position: 55% center;
+    }
+    .hotspot:last-child {
+      left: 87%;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .campaign {
+      position: relative;
+      aspect-ratio: 1.58;
+      overflow: hidden;
+    }
+    .campaign img {
+      object-position: right;
+    }
+    .copy {
+      padding: 28px 0 32px;
+      width: 100%;
+      text-align: center;
+    }
+    .copy h1 {
+      font-size: clamp(43px, 13vw, 70px);
+    }
+    .copy h1 span,
+    .copy em {
+      margin-inline: auto;
+    }
+    .copy p {
+      font-size: 15px;
+      margin: 29px auto 18px;
+    }
+    .campaign:after {
+      background: linear-gradient(135deg, #ffe5d633, transparent 58%);
+    }
+    .campaign {
+      border-radius: 50% 50% 0 0 / 9% 9% 0 0;
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 0 0, #ffdadfba, transparent 70%),
+        linear-gradient(135deg, #fff8ea, #ffdfcd);
+    }
+    .track span {
+      gap: 24px;
+      padding: 15px 24px 15px 0;
+    }
+    .ribbon {
+      margin: 15px 0 0;
+    }
+    .thread {
+      right: -0.82em;
+      width: 73%;
+    }
+    .copy {
+      padding-bottom: 24px;
+    }
+    .hero .wrap {
+      min-height: 0;
+    }
+    .hotspot {
+      left: 27%;
+      width: 28px;
+      height: 28px;
+    }
+    .hotspot:last-child {
+      left: 73%;
+    }
+    .groups > div {
+      grid-template-columns: 1fr 1fr;
+    }
+    .heading,
+    .groups h2 {
+      margin-bottom: 20px;
+    }
+    .heading h2 {
+      font-size: clamp(23px, 6.7vw, 36px);
+    }
+    .heading a {
+      font-size: 13px;
+      gap: 6px;
+    }
+    .groups span {
+      font-size: 19px;
+    }
+    .groups span svg {
+      width: 16px;
+    }
+    .fresh {
+      padding-top: 30px;
+    }
+  }
+</style>

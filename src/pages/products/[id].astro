@@ -1,0 +1,340 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Products from '../../components/Products.astro';
+import { products, collections, money, whatsapp } from '../../catalog';
+import { Heart, ShoppingBag, ChevronDown, ChevronRight, MessageCircle, ZoomIn, X } from '@lucide/astro';
+export const getStaticPaths = () =>
+  products.map((product) => ({ params: { id: product.id }, props: { product } }));
+const p = Astro.props.product;
+const href = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const trail = [
+  ['Home', '/'],
+  [collections[p.category][0], '/collections/' + p.category + '/'],
+  [p.name, p.path],
+];
+const schema = [
+  {
+    '@type': 'Product',
+    name: p.name,
+    image: [href(p.image)],
+    sku: p.id,
+    description: p.description,
+    brand: { '@type': 'Brand', name: 'GiggleKnit' },
+    color: p.color,
+    category: collections[p.category][0],
+    offers: {
+      '@type': 'Offer',
+      url: href(p.path),
+      priceCurrency: 'NGN',
+      price: p.price,
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': href('/#store') },
+    },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: href(path),
+    })),
+  },
+];
+const related = products
+  .filter((other) => other.id !== p.id)
+  .sort(
+    (a, b) =>
+      Number(b.category === p.category) - Number(a.category === p.category) ||
+      Number(b.fit === p.fit) - Number(a.fit === p.fit),
+  )
+  .slice(0, 4);
+const ask = whatsapp(
+  'Hi GiggleKnit! I have a question about the ' + p.name + ' in ' + p.color.toLowerCase() + '.',
+);
+---
+
+<Layout
+  title={p.name + ' – ' + money(p.price) + ' | GiggleKnit Nigeria'}
+  description={p.description + ' Made to order for ' + money(p.price) + '.'}
+  image={p.image}
+  schema={schema}
+>
+  <section class="wrap detail">
+    <div class="row crumbs">
+      {trail.map(([label, path], i) =>
+        i < 2 ? (
+          <>
+            <a href={path}>{label}</a>
+            <ChevronRight size={13} />
+          </>
+        ) : (
+          <span>{label}</span>
+        ),
+      )}
+    </div>
+    <div class="split">
+      <div>
+        <button class="art" data-open="zoom" aria-label="Enlarge product image">
+          <img
+            src={p.image}
+            fetchpriority="high"
+            width="555"
+            height="692"
+            alt={p.name + ' in ' + p.color.toLowerCase() + ' on a mannequin'}
+          />
+          <ZoomIn />
+        </button>
+      </div>
+      <div class="info">
+        <div class="eyebrow">{p.fit === 'women' ? 'Women' : 'Unisex'} · Made to order</div>
+        <h1>{p.name}</h1>
+        <div class="price">{money(p.price)}</div>
+        <p>{p.description}</p>
+        <p class="colour">
+          <strong>Colour</strong> {p.color}
+        </p>
+        <form id="purchase" data-product={p.id}>
+          <div class="between">
+            <strong id="choose">Choose size</strong>
+            <a class="under" href="/size-guide/">
+              Size guide
+            </a>
+          </div>
+          <div class="sizes" role="group" aria-labelledby="choose">
+            {p.sizes.map((s) => (
+              <label>
+                <input name="size" type="radio" value={s} required checked={s === 'One size'} />
+                <span>{s}</span>
+              </label>
+            ))}
+          </div>
+          <p class="custom">We’ll confirm your measurements and any price adjustment on WhatsApp.</p>
+          <div class="row buy">
+            <button type="submit" class="cta">
+              <ShoppingBag size={20} /> Add to bag
+            </button>
+            <button
+              type="button"
+              class="save"
+              data-save={p.id}
+              aria-label={'Save ' + p.name}
+              aria-pressed="false"
+            >
+              <Heart />
+            </button>
+          </div>
+        </form>
+        <a class="row ask" href={ask}>
+          <MessageCircle size={18} />
+          Ask about this piece on WhatsApp
+        </a>
+        <details class="faq">
+          <summary>
+            Making & delivery <ChevronDown size={19} />
+          </summary>
+          <p>
+            Each piece is handmade to order. Send your bag on WhatsApp to confirm your fit, production
+            time and delivery cost before paying. Stitch placement may vary slightly.
+          </p>
+        </details>
+        <details class="faq">
+          <summary>
+            Care instructions <ChevronDown size={19} />
+          </summary>
+          <p>
+            Hand wash in cool water with mild soap. Press out the water in a towel and dry flat in the
+            shade. Fold to store.
+          </p>
+        </details>
+      </div>
+    </div>
+    <h2>You may also like</h2>
+    <Products items={related} />
+  </section>
+  <dialog id="zoom" aria-label={p.name}>
+    <button data-close aria-label="Close image">
+      <X />
+    </button>
+    <img src={p.image} alt={p.name} />
+  </dialog>
+</Layout>
+<style>
+  .detail {
+    max-width: 1380px;
+    padding-bottom: 80px;
+  }
+  .crumbs {
+    font-size: 14px;
+    padding: 28px 0;
+    color: #765e53;
+    flex-wrap: wrap;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+    align-items: start;
+    margin-bottom: 75px;
+  }
+  .art {
+    width: 100%;
+    position: relative;
+    cursor: zoom-in;
+  }
+  .art img {
+    border-radius: 14px;
+    width: 100%;
+    height: auto;
+  }
+  .art :global(svg),
+  #zoom button {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    background: var(--paper);
+    border-radius: 50%;
+    padding: 10px;
+    width: 42px;
+    height: 42px;
+  }
+  #zoom {
+    margin: auto;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+  }
+  #zoom button {
+    top: 15px;
+  }
+  #zoom img {
+    max-height: 96dvh;
+    max-width: 100vw;
+  }
+  .info {
+    max-width: 550px;
+    padding-top: 3%;
+  }
+  h1 {
+    font-size: clamp(36px, 3.5vw, 58px);
+  }
+  h2 {
+    margin-bottom: 32px;
+  }
+  .price {
+    font-size: 23px;
+    margin: 17px 0;
+    color: var(--wine);
+    font-weight: 550;
+  }
+  .info p {
+    color: #604b40;
+  }
+  .colour {
+    margin: 18px 0 22px;
+  }
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: 10px;
+  }
+  .under {
+    font-size: 14px;
+  }
+  .sizes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0 24px;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  label input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+  label span {
+    padding: 11px 14px;
+    display: block;
+    min-width: 44px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #c9b9af;
+    font-size: 14px;
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--wine);
+    outline-offset: 3px;
+  }
+  input:checked + span,
+  label:hover span {
+    border-color: var(--wine);
+    color: var(--wine);
+    background: #f7e7e5;
+  }
+  .custom {
+    display: none;
+  }
+  .sizes:has(input[value='Custom']:checked) + .custom {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .buy .cta {
+    flex: 1;
+    gap: 12px;
+  }
+  .save {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--wine);
+    color: var(--wine);
+  }
+  .ask {
+    font-size: 15px;
+    padding: 20px 0;
+    justify-content: center;
+    color: var(--wine);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 760px) {
+    .split {
+      display: block;
+      margin-bottom: 50px;
+    }
+    .art img {
+      max-height: 55vh;
+      object-fit: contain;
+      background: #f4e9dd;
+    }
+    .info {
+      padding-top: 26px;
+      max-width: none;
+    }
+    .crumbs {
+      font-size: 12px;
+      padding: 18px 0;
+      gap: 4px;
+    }
+    .info p {
+      font-size: 15px;
+    }
+    .sizes {
+      gap: 6px;
+    }
+    label span {
+      min-width: 36px;
+      padding: 12px 9px;
+    }
+  }
+</style>

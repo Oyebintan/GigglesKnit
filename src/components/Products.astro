@@ -1,0 +1,32 @@
+---
+import { Heart } from '@lucide/astro';
+import { money, type Product } from '../catalog';
+interface Props {
+  items: Product[];
+  eager?: boolean;
+}
+const { items, eager } = Astro.props;
+---
+
+<div class="products">
+  {items.map((p, i) => (
+    <article class="card" data-id={p.id} data-price={p.price}>
+      <a href={p.path}>
+        <div class="photo">
+          <img
+            src={p.image}
+            alt={p.name + ' in ' + p.color.toLowerCase() + ' on a mannequin'}
+            width="555"
+            height="692"
+            loading={eager && i < 4 ? 'eager' : 'lazy'}
+          />
+        </div>
+        <h3>{p.name}</h3>
+        <span>{money(p.price)}</span>
+      </a>
+      <button class="save" data-save={p.id} aria-label={'Save ' + p.name} aria-pressed="false">
+        <Heart size={19} />
+      </button>
+    </article>
+  ))}
+</div>

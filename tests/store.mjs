@@ -1,0 +1,160 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve('dist');
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+const csp = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://localhost').pathname;
+  const file = resolve(root, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
+  if (!file.startsWith(root + sep) || !existsSync(file)) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, {
+    'Content-Type': types[extname(file)] || 'text/plain',
+    'Content-Security-Policy': csp,
+  });
+  res.end(readFileSync(file));
+});
+let browser, baseURL;
+const errors = [];
+before(async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  baseURL = 'http://127.0.0.1:' + server.address().port;
+  const executablePath =
+    process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  browser = await chromium.launch({ executablePath });
+});
+after(async () => {
+  await browser?.close();
+  server.close();
+  assert.deepEqual(errors, []);
+});
+async function pageAt(width, path = '/', reducedMotion = 'reduce') {
+  const p = await browser.newPage({ baseURL, viewport: { width, height: 850 }, reducedMotion });
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  await p.goto(path);
+  return p;
+}
+test('every sitemap page has accessible HTML, local links, metadata and structured data', async () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+  const urls = Array.from(sitemap.matchAll(/<loc>(.+?)<\/loc>/g), (m) => new URL(m[1]));
+  assert.equal(urls.length, 25);
+  const prices = [];
+  const titles = new Set();
+  for (const url of urls) {
+    const html = readFileSync('dist' + url.pathname + 'index.html', 'utf8');
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1, url.pathname);
+    const title = html.match(/<title>(.+?)<\/title>/)[1];
+    assert(!titles.has(title));
+    titles.add(title);
+    assert.match(html, /<meta name="description" content="[^"]+"/);
+    assert(!html.includes('noindex'));
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+    assert.equal(new URL(canonical, url).href, url.href);
+    if (process.env.SITE_URL) assert.equal(canonical, new URL(url.pathname, process.env.SITE_URL).href);
+    for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) {
+      assert(existsSync('dist' + link + (link.endsWith('/') ? 'index.html' : '')), link);
+    }
+    const json = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    if (url.pathname.startsWith('/products/')) {
+      const item = json['@graph'].find((x) => x['@type'] === 'Product');
+      prices.push(item.offers.price);
+      assert.equal(item.offers.priceCurrency, 'NGN');
+      assert.equal(item.offers.url, canonical);
+      assert(html.includes('₦' + item.offers.price.toLocaleString('en-NG')));
+    }
+  }
+  assert.equal(prices.length, 12);
+  assert.equal(Math.min(...prices), 7000);
+  assert.equal(Math.max(...prices), 80000);
+});
+test('hero, motion pause, size validation, bag persistence and WhatsApp checkout', async () => {
+  const p = await pageAt(1280, '/', 'no-preference');
+  await p.locator('[data-motion]').click();
+  assert.equal(
+    await p.locator('.campaign img').evaluate((e) => getComputedStyle(e).animationPlayState),
+    'paused',
+  );
+  await p.locator('[data-motion]').click();
+  await p.locator('.hotspot').first().click();
+  await p.locator('#purchase button[type=submit]').click();
+  assert.equal(await p.locator('#bag').isVisible(), false);
+  await p.locator('input[value=M]').check();
+  await p.getByText('Add to bag').click();
+  await p.locator('[data-change="1"]').click();
+  assert.equal(await p.locator('#amount').textContent(), '₦130,000');
+  await p.keyboard.press('Escape');
+  await p.goto('/products/ruby-beanie/');
+  await p.getByText('Add to bag').click();
+  await p.reload();
+  await p.locator('[data-open=bag]').click();
+  const checkout = new URL(await p.locator('#checkout').getAttribute('href'));
+  assert.equal(checkout.origin + checkout.pathname, 'https://wa.me/2347017669954');
+  const message = checkout.searchParams.get('text');
+  assert.match(message, /2 × Daisy Crochet Set \(M\) — ₦130,000/);
+  assert.match(message, /1 × Ruby Ribbed Beanie \(One size\) — ₦7,000/);
+  assert.match(message, /Subtotal: ₦137,000/);
+  await p.locator('[data-change="-1"]').first().click();
+  await p.locator('[data-change="0"]').first().click();
+  assert.equal(await p.locator('#amount').textContent(), '₦7,000');
+  await p.locator('[data-change="0"]').click();
+  assert(await p.locator('#empty-bag').isVisible());
+  await p.close();
+});
+test('mobile wishlist, search, categories and sorting with reduced motion', async () => {
+  const p = await pageAt(375);
+  assert.equal(
+    await p.locator('.campaign img').evaluate((e) => getComputedStyle(e).animationName),
+    'none',
+  );
+  await p.locator('.card .save').first().click();
+  await p.locator('#wishlist').click();
+  assert.equal(await p.locator('.card:visible').count(), 1);
+  await p.locator('.card:visible .save').click();
+  assert(await p.locator('#no-saved').isVisible());
+  await p.locator('[data-open=search]').click();
+  await p.locator('input[type=search]').fill('bikini');
+  assert.equal(await p.locator('#results a').count(), 2);
+  await p.locator('#results a').first().click();
+  await p.locator('[data-open=navigation]').click();
+  await p.locator('#navigation a[href="/shop/"]').click();
+  await p.selectOption('#sort', '1');
+  assert.equal(await p.locator('.card').first().getAttribute('data-price'), '7000');
+  await p.selectOption('#sort', '-1');
+  assert.equal(await p.locator('.card').first().getAttribute('data-price'), '80000');
+  await p.locator('.filters a[href="/collections/unisex/"]').click();
+  assert.equal(await p.locator('.card').count(), 5);
+  await p.close();
+});
+test('no horizontal page overflow at narrow, tablet and desktop widths', async () => {
+  const p = await pageAt(320);
+  for (const path of ['/', '/shop/', '/products/bloom-cardigan/', '/help/']) {
+    await p.goto(path);
+    await p.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 850 });
+      assert(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        path + ' ' + width,
+      );
+    }
+  }
+  await p.close();
+});

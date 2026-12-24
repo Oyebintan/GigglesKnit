@@ -1,0 +1,282 @@
+---
+import {
+  Search,
+  Heart,
+  ShoppingBag,
+  Menu,
+  X,
+  ChevronDown,
+  ArrowRight,
+  MessageCircle,
+  Plus,
+  Minus,
+  Trash,
+} from '@lucide/astro';
+import { categories, collections, chat } from '../catalog';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import '../styles/global.css';
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  schema?: object[];
+}
+const { title, description, image = '/images/campaign.webp', noindex, schema = [] } = Astro.props;
+const href = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const canonical = href(Astro.url.pathname);
+const org = {
+  '@type': 'OnlineStore',
+  '@id': href('/#store'),
+  name: 'GiggleKnit',
+  url: href('/'),
+  logo: href('/yarn.svg'),
+  telephone: '+2347017669954',
+  currenciesAccepted: 'NGN',
+};
+const nav = [
+  ['New In', '/collections/new-in/'],
+  ['Women', '/collections/women/'],
+  ['Unisex', '/collections/unisex/'],
+  ['Our Story', '/our-story/'],
+];
+const shopLinks = [
+  ['Shop all', '/shop/'],
+  ...categories.slice(3).map((key) => [collections[key][0], '/collections/' + key + '/']),
+];
+const support = [
+  ['Orders & delivery', '/help/'],
+  ['Size guide', '/size-guide/'],
+  ['Care & returns', '/help/#care'],
+  ['Privacy', '/privacy/'],
+];
+---
+
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#922044" />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/yarn.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GiggleKnit" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={href(image)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, ...schema] }).replace(
+        /</g,
+        '\\u003c',
+      )}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#content">
+      Skip to content
+    </a>
+    <div class="notice">
+      <span aria-hidden="true">✧</span> Handmade in Nigeria <span>·</span> Made to order{' '}
+      <span aria-hidden="true">✧</span>
+    </div>
+    <header>
+      <div class="wrap bar">
+        <button class="mobile" data-open="navigation" aria-label="Open menu">
+          <Menu />
+        </button>
+        <a class="brand" href="/">
+          <img width="44" height="40" src="/yarn.svg" alt="" />
+          GiggleKnit
+        </a>
+        <nav aria-label="Main">
+          <details id="shop-menu">
+            <summary>
+              Shop <ChevronDown size={15} />
+            </summary>
+            <div>
+              {shopLinks.map(([label, url]) => (
+                <a href={url}>{label}</a>
+              ))}
+            </div>
+          </details>
+          {nav.map(([label, url]) => (
+            <a aria-current={url === Astro.url.pathname ? 'page' : undefined} href={url}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <button data-open="search" aria-label="Search products">
+            <Search />
+          </button>
+          <a href="/wishlist/" aria-label="Wishlist" id="wishlist">
+            <Heart />
+          </a>
+          <button data-open="bag" aria-label="Shopping bag">
+            <ShoppingBag />
+            <span id="count">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="footcols">
+          <div>
+            <a class="brand" href="/">
+              <img width="44" height="40" src="/yarn.svg" alt="" />
+              GiggleKnit
+            </a>
+            <p>
+              Handmade crochet and knitwear.
+              <br />
+              Made to order in Nigeria.
+            </p>
+            <a class="row" href={chat}>
+              <MessageCircle size={17} /> +234 701 766 9954
+            </a>
+          </div>
+          <div>
+            <h3>Shop</h3>
+            {shopLinks.map(([label, url]) => (
+              <a href={url}>{label}</a>
+            ))}
+          </div>
+          <div>
+            <h3>GiggleKnit</h3>
+            <a href="/our-story/">Our story</a>
+            <a href="/wishlist/">Wishlist</a>
+            <a href={chat}>Contact us</a>
+          </div>
+          <div>
+            <h3>Customer care</h3>
+            {support.map(([label, url]) => (
+              <a href={url}>{label}</a>
+            ))}
+          </div>
+        </div>
+        <div class="copyright">
+          © {new Date().getFullYear()} GiggleKnit <span>Nigeria · NGN (₦)</span>
+        </div>
+      </div>
+    </footer>
+    <dialog id="navigation" aria-labelledby="nav-title">
+      <div class="pane">
+        <div class="between">
+          <h2 id="nav-title">Menu</h2>
+          <button data-close aria-label="Close menu">
+            <X />
+          </button>
+        </div>
+        {[
+          shopLinks[0],
+          ...nav,
+          ...shopLinks.slice(1),
+          ['Wishlist', '/wishlist/'],
+          ['Help', '/help/'],
+        ].map(([label, url]) => (
+          <a class="between menurow" href={url}>
+            {label}
+            <ArrowRight size={18} />
+          </a>
+        ))}
+      </div>
+    </dialog>
+    <dialog id="search" aria-labelledby="search-title">
+      <div class="pane">
+        <div class="between">
+          <h2 id="search-title">Search</h2>
+          <button data-close aria-label="Close search">
+            <X />
+          </button>
+        </div>
+        <label class="searchbox">
+          <Search size={20} />
+          <input
+            type="search"
+            placeholder="Try ‘shirt’ or ‘bikini’"
+            autofocus
+            aria-label="Search the collection"
+          />
+        </label>
+        <p class="eyebrow" id="result-title" aria-live="polite"></p>
+        <div id="results"></div>
+      </div>
+    </dialog>
+    <dialog id="bag" aria-labelledby="bag-title">
+      <div class="pane">
+        <div class="between">
+          <h2 id="bag-title">Your bag</h2>
+          <button data-close aria-label="Close bag">
+            <X />
+          </button>
+        </div>
+        <div id="lines"></div>
+        <div id="empty-bag" class="empty">
+          <ShoppingBag size={40} />
+          <h3>Your bag is empty</h3>
+          <a href="/shop/" class="cta">
+            Explore the shop <ArrowRight />
+          </a>
+        </div>
+        <div id="total">
+          <div class="between">
+            <strong>Subtotal</strong>
+            <strong id="amount" aria-live="polite"></strong>
+          </div>
+          <p>We’ll confirm sizing, delivery fees and timing with you on WhatsApp before payment.</p>
+          <a id="checkout" class="cta" target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={21} />
+            Checkout on WhatsApp
+          </a>
+          <button data-close class="under">
+            Continue shopping
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <template id="cart-line">
+      <div class="line">
+        <a>
+          <img alt="" />
+        </a>
+        <div>
+          <a class="name"></a>
+          <small></small>
+          <div class="between">
+            <div class="qty">
+              <button data-change="-1" aria-label="Decrease quantity">
+                <Minus size={15} />
+              </button>
+              <span></span>
+              <button data-change="1" aria-label="Increase quantity">
+                <Plus size={15} />
+              </button>
+            </div>
+            <button data-change="0" aria-label="Remove from bag">
+              <Trash size={17} />
+            </button>
+          </div>
+        </div>
+        <b></b>
+      </div>
+    </template>
+    <div id="feedback" role="status"></div>
+    <script>
+      import '../scripts/shop';
+    </script>
+  </body>
+</html>

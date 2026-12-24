@@ -1,0 +1,65 @@
+# GigglesKnit
+
+GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse 12 pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp.
+
+![GiggleKnit daisy crochet set and unisex striped shirt](public/images/campaign.webp)
+
+## Run locally
+
+Use Node.js 24 and npm. The lockfile pins the dependencies.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open <http://localhost:4321/>. The wishlist and bag use browser storage. The catalog, styles, fonts and images load from the same site.
+
+## How ordering works
+
+1. Choose a size on a product page. Select **Custom** to discuss measurements.
+2. Add the piece to the bag. Each size has a separate quantity and line total.
+3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, subtotal and a request to confirm delivery.
+4. The customer reviews and sends the draft. The seller checks prices, availability, fit, delivery and timing before taking payment.
+
+There is no payment processor, stock reservation or order database. The chat is the order channel. Check prices against the catalog because customers can edit WhatsApp drafts.
+
+## Edit the shop
+
+| File                                                 | Purpose                                                                                                              |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [src/catalog.ts](src/catalog.ts)                     | Product names, stable IDs, prices in whole naira, colours, sizes, descriptions, collections and WhatsApp destination |
+| [public/images](public/images)                       | Product images named after their IDs, plus the wide campaign image                                                   |
+| [src/pages/index.astro](src/pages/index.astro)       | Homepage, shoppable campaign, new arrivals and category images                                                       |
+| [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag, motion controls and checkout                                                            |
+| [src/layouts/Layout.astro](src/layouts/Layout.astro) | Navigation, drawers, footer, metadata and store schema                                                               |
+| [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles                                                         |
+| [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file                                                         |
+
+For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices, search terms and test counts when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
+
+## Test a release
+
+```sh
+npx playwright install chromium
+npm run verify
+npm run preview
+```
+
+The tests also support a system Chromium at `/usr/bin/chromium` or a browser path in `CHROMIUM_PATH`. The verification command runs Astro diagnostics, builds the static pages and tests the output in Chromium using the content security policy in `public/_headers`. It checks local links, metadata, structured data, prices, mobile navigation, search, sorting, saved items, motion preferences, responsive widths and the WhatsApp link. No test sends a message.
+
+Run `npm run format` to format source files. The lockfile overrides two transitive SVG tooling dependencies for patched releases. Revisit those overrides when upgrading Astro and SVGO.
+
+## Deploy
+
+1. Check the sample designs and prices with the maker. The initial mannequin images are AI-generated design illustrations. Verify that each piece can be supplied as shown or replace its image with a product photo. Confirm sizing, the business description, delivery, privacy, returns and exchange terms.
+2. Connect this repository to a static host at the site root. Use Node 24, `npm ci`, `npm run build` and output directory `dist`. Netlify settings are included. Use the host’s static 404 handling and keep trailing slashes.
+3. Set **SITE_URL** to the final public HTTPS origin before building. See [.env.example](.env.example). Vercel, Netlify and Cloudflare Pages origins are detected when available. A local build without a host uses local URLs for the sitemap. Rebuild after changing domains.
+4. Serve over HTTPS. Netlify and Cloudflare Pages read [public/_headers](public/_headers). Replicate those headers if your host uses a different format.
+5. Test the published link on a phone and confirm the recipient in WhatsApp. Review `/robots.txt` and `/sitemap.xml` on the live domain.
+
+## Search visibility
+
+Each product has a crawlable URL, unique metadata, a canonical link, an Open Graph image and Product, Offer and BreadcrumbList structured data. Collection pages include ItemList data. The sitemap contains 25 public pages. The wishlist and error page are excluded. There are no invented reviews or live inventory claims.
+
+After launch, verify the domain in Google Search Console, submit `/sitemap.xml` and check a product URL with Google's Rich Results Test. Check indexing and search queries as data becomes available.

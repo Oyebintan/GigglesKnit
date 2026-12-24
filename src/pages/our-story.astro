@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ArrowRight } from '@lucide/astro';
+---
+
+<Layout
+  title="Our Story | GiggleKnit Handmade Knitwear, Nigeria"
+  description="Meet GiggleKnit, a women-led Nigerian knitwear brand making crochet pieces to order, from flower-trimmed sets to relaxed unisex shirts."
+>
+  <section class="wrap section">
+    <img
+      src="/images/campaign.webp"
+      width="2042"
+      height="770"
+      alt="Crocheted daisies and a hand-stitched stripe pattern on two GiggleKnit designs"
+    />
+    <article>
+      <p class="eyebrow">Our story</p>
+      <h1>
+        Meet <em>GiggleKnit</em>
+      </h1>
+      <p>
+        We’re a women-led knitwear brand in Nigeria. We love the way a single detail can change a whole
+        outfit. A row of daisies turns a simple halter into a matching set. A soft collar dresses up a
+        breezy shirt.
+      </p>
+      <p>
+        Some of our designs are made for women. Others, like our camp shirts, vests and hats, are cut for
+        anyone who likes the shape. You decide how close or loose you’d like your piece to sit.
+      </p>
+      <p>
+        We make each piece to order. Choose a design and send your bag to us on WhatsApp. We’ll talk
+        through measurements, colour and timing before we pick up the yarn.
+      </p>
+      <a class="cta" href="/shop/">
+        Shop collection <ArrowRight size={20} />
+      </a>
+    </article>
+  </section>
+</Layout>
+<style>
+  .section {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+    align-items: center;
+  }
+  .section img {
+    width: 100%;
+    height: 100%;
+    max-height: 760px;
+    object-fit: cover;
+    object-position: right;
+    border-radius: 14px;
+  }
+  article {
+    padding: 4vw 0;
+    max-width: 540px;
+  }
+  article p:not(.eyebrow) {
+    margin: 20px 0;
+  }
+  @media (max-width: 800px) {
+    .section {
+      display: block;
+      padding-top: 24px;
+    }
+    .section img {
+      height: 62vw;
+    }
+    article {
+      max-width: none;
+      padding: 32px 0 0;
+    }
+  }
+</style>
