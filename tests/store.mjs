@@ -87,6 +87,13 @@ async function pageAt(width, path = '/', reducedMotion = 'reduce') {
 test('every sitemap page has accessible HTML, local links, metadata and structured data', async () => {
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   const urls = Array.from(sitemap.matchAll(/<loc>(.+?)<\/loc>/g), (m) => new URL(m[1]));
+  const designs = readFileSync('dist/products.txt', 'utf8').trim().split('\n');
+  assert.deepEqual(
+    designs,
+    urls.filter((url) => relativePath(url.pathname).startsWith('/products/')).map((url) => url.href),
+  );
+  const homepage = readFileSync('dist/index.html', 'utf8');
+  for (const design of designs) assert(homepage.includes('href="' + new URL(design).pathname + '"'));
   assert.equal(urls.length, 6 + groups.size + items.length);
   const prices = [];
   const titles = new Set();

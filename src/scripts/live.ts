@@ -97,6 +97,14 @@ export function updateSizes(group: HTMLElement, sizes: string[], preserve: boole
   );
 }
 function draw() {
+  get('#design-index').replaceChildren(
+    ...products.map((p) => {
+      const link = document.createElement('a');
+      link.href = p.path;
+      link.textContent = p.name;
+      return link;
+    }),
+  );
   const current = find(requested);
   if (detail) showDetail(current);
   const grid = get('.products');

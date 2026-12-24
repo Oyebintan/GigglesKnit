@@ -19,7 +19,7 @@ import {
   Trash,
   Download,
 } from '@lucide/astro';
-import { categories, collections, selection, chat, instagram, phone } from '../catalog';
+import { categories, collections, selection, products, chat, instagram, phone } from '../catalog';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/playfair-display';
 import '@fontsource-variable/playfair-display/wght-italic.css';
@@ -184,6 +184,14 @@ const support = [
             ))}
           </div>
         </div>
+        <details class="design-index">
+          <summary>Browse all designs</summary>
+          <nav aria-label="All designs" id="design-index">
+            {products.map((p) => (
+              <a href={p.path}>{p.name}</a>
+            ))}
+          </nav>
+        </details>
         <div class="copyright">
           © {new Date().getFullYear()} GiggleKnit <span>Nigeria · NGN (₦)</span>
         </div>

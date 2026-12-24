@@ -1060,3 +1060,28 @@ html[data-theme='dark'] :focus-visible {
     inset: -3px;
   }
 }
+.design-index {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 14px;
+}
+.design-index summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+#design-index {
+  position: static;
+  transform: none;
+  white-space: normal;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  padding: 16px 0;
+}
+.design-index summary::after {
+  content: ' +';
+}
+.design-index[open] summary::after {
+  content: ' −';
+}
