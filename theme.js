@@ -2,22 +2,22 @@
 (() => {
   const key = 'giggle:theme';
   const root = document.documentElement;
-  const system = matchMedia('(prefers-color-scheme: dark)');
+
   function apply(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('#theme-toggle')?.setAttribute('aria-pressed', String(dark));
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#fffcfa';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#211b20' : '#fffaf6';
   }
   function restoreTheme() {
     let saved;
     try {
       saved = localStorage.getItem(key);
     } catch {}
-    apply(saved ? saved === 'dark' : system.matches);
+    apply(saved === 'dark');
   }
   restoreTheme();
   window.addEventListener('pageshow', restoreTheme);
-  system.addEventListener('change', restoreTheme);
+
   window.addEventListener('storage', (e) => {
     if (e.key === key) restoreTheme();
   });
