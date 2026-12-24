@@ -17,22 +17,6 @@ npm run dev
 
 Open <http://localhost:4321/>. The wishlist and bag use browser storage. The catalog, styles, fonts and images load from the same site.
 
-## Mobile studio
-
-Open [the owner dashboard](https://oyebintan.github.io/GigglesKnit/admin/) on a phone or computer. Sign in with your Supabase Auth email and password. Sign out when finished. Reloading or 15 minutes of inactivity locks the editor. Revoke any old studio tokens in [GitHub settings](https://github.com/settings/personal-access-tokens).
-
-The Supabase project administrator creates the designated account once in [Authentication → Users](https://supabase.com/dashboard/project/xwsivzqwxqiezojvhusa/auth/users) using Add user → Create new user and Auto Confirm User. The email must match the private owner record. The app has no sign-up form. The sign-in screen is public. Owner membership is enforced by database and Storage policies. Never put service keys or passwords in this repository.
-
-Use **Add design** or **Edit** and check the 4:5 preview before saving. Images upload to Supabase Storage. Saving checks the catalogue revision to prevent overwriting edits made on another phone. If a conflict occurs, reload and repeat the edit. Removing a product keeps previously shared photo files available. The campaign banner is separate.
-
-The shop reads the public Supabase catalogue on page load and receives edits over Supabase Realtime. Open tabs refresh on return and check every 30 seconds while disconnected. A new design opens at `products/view/?id=…` until its static page is generated. If Supabase is unavailable, shoppers see the last published snapshot. Realtime connections, messages, storage and egress count toward Supabase free quotas.
-
-[GitHub Actions](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml) checks Supabase every 10 minutes for static SEO pages, sitemap and backup updates. GitHub may delay or skip scheduled runs and disables schedules on public repositories after 60 days of inactivity. Use Run workflow to sync manually if needed. On changes it validates the products and photos, rebuilds the pages and sitemap and pushes an updated snapshot and release together. The shop can serve its last published version even if Supabase is unavailable.
-
-## Development
-
-Supabase is the source of truth. The local editor is only for offline experiments. Its changes are overwritten by the next sync. Use a clean checkout and run `node scripts/pull-catalog.mjs` before testing the cloud catalogue. For a new project apply the SQL files in supabase (catalog first, then owner and realtime), provision the single private owner email and seed store_catalog row 1 with the current products. Configure the public URL and publishable key in public/admin/config.js and update the allowed project host in the admin CSP and tests.
-
 ## How ordering works
 
 1. Choose a size on a product page. Select **Custom** to discuss measurements.
@@ -55,8 +39,6 @@ There is no payment processor, stock reservation or order database. The chat is 
 | [src/layouts/Layout.astro](src/layouts/Layout.astro) | Navigation, drawers, footer, metadata and store schema             |
 | [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles       |
 | [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file       |
-
-Manage live designs through the mobile studio.
 
 ## Test a release
 
