@@ -214,7 +214,7 @@ async function publish(next, p) {
   items = next;
   if (photo && p) previews.set(p.id, photo);
   closeEditor();
-  out.textContent = 'Saved. Publishing automatically. Sync runs every 10 minutes and can be delayed.';
+  out.textContent = 'Saved. Live in the shop. Search pages update separately.';
 }
 edit.onsubmit = (e) => {
   e.preventDefault();

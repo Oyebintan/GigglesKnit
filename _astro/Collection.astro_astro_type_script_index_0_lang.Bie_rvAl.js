@@ -1,1 +1,0 @@
-var e=document.querySelector(`#sort`),t=document.querySelector(`.products`),n=Array.from(t.querySelectorAll(`.card`));function r(){let r=Number(e.value);t.append(...n.slice().sort((e,t)=>(Number(e.dataset.price)-Number(t.dataset.price))*r))}e.onchange=r,window.addEventListener(`pageshow`,r);
