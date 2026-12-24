@@ -382,7 +382,7 @@ test('open storefront sees new designs, price updates and removals before a buil
   await p.locator('[data-open=search]').click();
   await p.locator('#search input').fill(sample.name);
   assert(await p.locator('#results a[href*="live-sample"]').isVisible());
-  await p.keyboard.press('Escape');
+  await p.locator('#search [data-close]').click();
   await added.locator('.quick-add').click();
   await p.locator('#quick input[value=M]').check();
   sample.price = 17000;
