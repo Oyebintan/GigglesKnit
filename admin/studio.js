@@ -1,36 +1,24 @@
+import { url, apikey } from './config.js';
 const $ = (s) => document.querySelector(s),
   login = $('#unlock'),
   edit = $('#edit'),
   out = $('output'),
   search = $('[type=search]');
-const vault = 'giggle:studio:v1',
-  repo = '/repos/Oyebintan/GigglesKnit',
-  path = 'src/products.json';
-const encoder = new TextEncoder(),
-  decoder = new TextDecoder();
-const bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
-const base64 = (b) => btoa(Array.from(new Uint8Array(b), (v) => String.fromCharCode(v)).join(''));
 let token = '',
-  head,
-  tree,
+  revision,
   items = [],
   selected,
   photo,
   timeout,
   busy = false;
+try {
+  localStorage.removeItem('giggle:studio:v1');
+} catch {}
 const previews = new Map();
 if (window.top !== window.self) throw Error('Open the studio directly');
-const saved = localStorage.getItem(vault);
-$('#setup').hidden = !!saved;
-login.elements.token.disabled = !!saved;
-$('#forget').hidden = !saved;
-$('#forget').onclick = () => {
-  if (confirm('Clear the encrypted token from this browser?')) {
-    localStorage.removeItem(vault);
-    location.reload();
-  }
-};
+
 function lock() {
+  if (token) request('/auth/v1/logout?scope=local', 'POST', {}, true).catch(() => {});
   token = '';
   login.reset();
   edit.reset();
@@ -46,36 +34,35 @@ for (const event of ['pointerdown', 'keydown']) document.addEventListener(event,
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) lock();
 });
-async function key(password, salt) {
-  const raw = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [
-    'deriveKey',
-  ]);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
-    raw,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
-  );
-}
-async function api(route, body, method = 'POST') {
-  const response = await fetch('https://api.github.com' + route, {
-    method: body ? method : 'GET',
-    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
-    body: body ? JSON.stringify(body) : undefined,
+
+async function request(path, method = 'GET', body, keepalive = false) {
+  const headers = { apikey };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const binary = body instanceof Blob;
+  if (body) headers['Content-Type'] = binary ? 'image/jpeg' : 'application/json';
+  if (method === 'PATCH') headers.Prefer = 'return=representation';
+  const response = await fetch(url + path, {
+    method,
+    headers,
+    body: binary ? body : JSON.stringify(body),
     cache: 'no-store',
-    redirect: 'error',
     credentials: 'omit',
+    redirect: 'error',
+    keepalive,
   });
-  if (!response.ok)
-    throw Error(
-      [409, 422].includes(response.status)
-        ? 'Catalogue changed or update rejected. Reload before trying again.'
-        : 'GitHub returned ' + response.status + '. Check the token, permissions and connection.',
-    );
-  return response.json();
+  if (!response.ok) {
+    if (path.startsWith('/auth/v1/token'))
+      throw Error(
+        response.status === 429
+          ? 'Too many attempts. Try later.'
+          : 'Incorrect email or password, or account unconfirmed.',
+      );
+    if (response.status === 401 || response.status === 403)
+      throw Error('Access denied or session expired. Sign in again.');
+    throw Error('Save or connection failed. Try again (' + response.status + ').');
+  }
+  return response.status === 204 ? null : response.json();
 }
-const git = (route, body, method) => api(repo + '/git/' + route, body, method);
 async function run(task) {
   if (busy) return;
   busy = true;
@@ -90,42 +77,23 @@ async function run(task) {
     $('main').inert = login.inert = false;
   }
 }
+
 login.onsubmit = (e) => {
   e.preventDefault();
-  const password = login.elements.password.value,
-    input = login.elements.token.value.trim();
-  login.reset();
+  const email = login.elements.email.value.trim(),
+    password = login.elements.password.value;
+  login.elements.password.value = '';
   run(async () => {
     try {
-      const box = saved ? JSON.parse(saved) : null;
-      const salt = box ? bytes(box.salt) : crypto.getRandomValues(new Uint8Array(16));
-      const iv = box ? bytes(box.iv) : crypto.getRandomValues(new Uint8Array(12));
-      const k = await key(password, salt);
-      if (box) {
-        try {
-          token = decoder.decode(
-            await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, bytes(box.data)),
-          );
-        } catch {
-          throw Error('Incorrect password or damaged local credentials.');
-        }
-      } else token = input;
-      if ((await api('/user')).id !== 133121642) throw Error('Only the store owner may sign in.');
-      const commit = await api(repo + '/commits/main');
-      head = commit.sha;
-      tree = commit.commit.tree.sha;
-      items = JSON.parse(
-        decoder.decode(bytes((await api(repo + '/contents/' + path + '?ref=' + head)).content)),
-      );
-      if (!box) {
-        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, encoder.encode(token));
-        localStorage.setItem(
-          vault,
-          JSON.stringify({ salt: base64(salt), iv: base64(iv), data: base64(data) }),
-        );
-      }
-      active();
+      const session = await request('/auth/v1/token?grant_type=password', 'POST', { email, password });
+      token = session.access_token;
+      if (!token || !(await request('/rest/v1/store_owners?select=user_id')).length)
+        throw Error('Only the store owner may sign in.');
+      const [catalog] = await request('/rest/v1/store_catalog?id=eq.1');
+      revision = catalog.revision;
+      items = catalog.products;
       render();
+      active();
       login.hidden = true;
       $('main').hidden = false;
       out.textContent = '';
@@ -136,7 +104,10 @@ login.onsubmit = (e) => {
   });
 };
 function source(p) {
-  return previews.get(p.id) || '../images/' + (p.photo || p.id + '.webp');
+  return (
+    previews.get(p.id) ||
+    (p.photo ? url + '/storage/v1/object/public/catalog/' + p.photo : '../images/' + p.id + '.webp')
+  );
 }
 function render() {
   const list = $('#list');
@@ -152,16 +123,6 @@ function render() {
       button = document.createElement('button');
     img.alt = p.color;
     img.src = source(p);
-    img.onerror = async () => {
-      img.onerror = null;
-      if (!p.photo) return;
-      try {
-        const file = await api(repo + '/contents/public/images/' + p.photo + '?ref=' + head);
-        img.src = 'data:image/jpeg;base64,' + file.content;
-      } catch {
-        img.alt = 'Publishing…';
-      }
-    };
     name.textContent = p.name;
     price.textContent = '₦' + p.price.toLocaleString('en-NG') + ' · ' + p.fit;
     name.append(price);
@@ -236,24 +197,24 @@ edit.elements.image.onchange = () =>
     }
   });
 async function publish(next, p) {
-  const files = [{ path, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }];
   if (photo && p) {
-    const blob = await git('blobs', { encoding: 'base64', content: photo.split(',')[1] });
-    files.push({ path: 'public/images/' + p.photo, mode: '100644', type: 'blob', sha: blob.sha });
+    const data = Uint8Array.from(atob(photo.split(',')[1]), (c) => c.charCodeAt(0));
+    await request(
+      '/storage/v1/object/catalog/' + p.photo,
+      'POST',
+      new Blob([data], { type: 'image/jpeg' }),
+    );
   }
-  const updated = await git('trees', { base_tree: tree, tree: files });
-  const commit = await git('commits', {
-    message: 'Update store catalogue',
-    tree: updated.sha,
-    parents: [head],
+  const rows = await request('/rest/v1/store_catalog?id=eq.1&revision=eq.' + revision, 'PATCH', {
+    revision: revision + 1,
+    products: next,
   });
-  await git('refs/heads/main', { sha: commit.sha, force: false }, 'PATCH');
-  tree = updated.sha;
-  head = commit.sha;
+  if (rows.length !== 1) throw Error('Catalogue changed on another device. Reload and try again.');
+  revision = rows[0].revision;
   items = next;
   if (photo && p) previews.set(p.id, photo);
   closeEditor();
-  out.textContent = 'Saved. Publishing automatically. Check Publishing for progress.';
+  out.textContent = 'Saved. Publishing automatically. Sync runs every 10 minutes and can be delayed.';
 }
 edit.onsubmit = (e) => {
   e.preventDefault();

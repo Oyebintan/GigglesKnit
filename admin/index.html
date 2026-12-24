@@ -2,7 +2,7 @@
 <html lang="en">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    content="default-src 'none'; script-src 'self'; connect-src https://xwsivzqwxqiezojvhusa.supabase.co; img-src 'self' https://xwsivzqwxqiezojvhusa.supabase.co blob: data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
   />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -189,44 +189,30 @@
   <output role="status"></output>
   <form id="unlock" method="post">
     <h2>Owner sign-in</h2>
-    <div id="setup">
-      <p>
-        Connect this private device once. Create a
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer"
-          >fine-grained GitHub token</a
-        >
-        for Oyebintan → Only select repositories → GigglesKnit → Contents (read and write).
-      </p>
-      <label
-        >GitHub token<input
-          type="password"
-          name="token"
-          autocomplete="off"
-          required
-          pattern="github_pat_.+"
-      /></label>
-      <p>
-        Choose a unique password of at least 12 characters. It encrypts the token in this browser. Use
-        only a trusted phone.
-      </p>
-    </div>
+    <label>Email<input name="email" type="email" autocomplete="username" required /></label>
     <label
-      >Dashboard password<input
-        name="password"
-        type="password"
-        minlength="12"
-        required
-        autocomplete="current-password"
+      >Password<input name="password" type="password" autocomplete="current-password" required
     /></label>
-    <button>Unlock catalogue</button>
-    <button type="button" class="plain" id="forget">Forget this device</button>
+    <button>Sign in</button>
+    <small>Use your GiggleKnit owner account. Your session locks after 15 minutes of inactivity.</small>
+    <details>
+      <summary>Forgot your password?</summary>
+      Open
+      <a
+        href="https://supabase.com/dashboard/project/xwsivzqwxqiezojvhusa/auth/users"
+        target="_blank"
+        rel="noreferrer"
+        >Supabase Users</a
+      >
+      and select your account to request a password reset.
+    </details>
   </form>
   <main hidden>
     <div class="bar">
       <a href="../" target="_blank" rel="noopener">View shop ↗</a
       ><a href="https://github.com/Oyebintan/GigglesKnit/actions" target="_blank" rel="noopener"
         >Publishing ↗</a
-      ><button id="lock" class="plain">Lock</button>
+      ><button id="lock" class="plain">Sign out</button>
     </div>
     <form hidden id="edit">
       <h2>Add a design</h2>
