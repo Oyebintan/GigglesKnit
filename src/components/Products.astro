@@ -1,6 +1,6 @@
 ---
-import { Heart, Plus } from '@lucide/astro';
-import { money, type Product } from '../catalog';
+import Card from './Card.astro';
+import { products, type Product } from '../catalog';
 interface Props {
   items: Product[];
   eager?: boolean;
@@ -8,34 +8,11 @@ interface Props {
 const { items, eager } = Astro.props;
 ---
 
+<template id="card-template">
+  <Card p={products[0]} />
+</template>
 <div class="products">
   {items.map((p, i) => (
-    <article class="card" data-id={p.id} data-price={p.price}>
-      <a href={p.path}>
-        <div class="photo">
-          <img
-            src={p.image}
-            alt={p.name + ' in ' + p.color.toLowerCase()}
-            width="555"
-            height="692"
-            loading={eager && i < 4 ? 'eager' : 'lazy'}
-          />
-        </div>
-        <h3>{p.name}</h3>
-        <span>{money(p.price)}</span>
-      </a>
-      <button
-        class="quick-add"
-        data-quick={p.id}
-        aria-label={'Quick add ' + p.name}
-        aria-haspopup="dialog"
-        title="Quick add"
-      >
-        <Plus size={18} />
-      </button>
-      <button class="save" data-save={p.id} aria-label={'Save ' + p.name} aria-pressed="false">
-        <Heart size={19} />
-      </button>
-    </article>
+    <Card p={p} eager={eager && i < 4} />
   ))}
 </div>

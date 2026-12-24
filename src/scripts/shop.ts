@@ -53,25 +53,28 @@ function refreshSaved() {
   all('[data-save]').forEach((b) => {
     const active = saved.includes(b.dataset.save!);
     b.setAttribute('aria-pressed', String(active));
-    b.setAttribute('aria-label', (active ? 'Unsave ' : 'Save ') + byId(b.dataset.save!)!.name);
+    b.setAttribute('aria-label', (active ? 'Unsave ' : 'Save ') + (byId(b.dataset.save!)?.name ?? ''));
   });
   document.querySelector('[data-wishlist]')?.classList.add('loaded');
   el('#wishlist').classList.toggle('has-saved', !!saved.length);
   all('[data-wishlist] .card').forEach((card) => (card.hidden = !saved.includes(card.dataset.id!)));
   all('#no-saved').forEach((box) => (box.hidden = !!saved.length));
 }
-all('[data-save]').forEach(
-  (b) =>
-    (b.onclick = () => {
-      const id = b.dataset.save!;
-      const active = saved.includes(id);
-      saved = active ? saved.filter((k) => k !== id) : [...saved, id];
-      announce(active ? 'Removed from wishlist' : 'Saved to wishlist');
-      b.classList.toggle('popped', !active);
-      record('saved', saved);
-      refreshSaved();
-    }),
-);
+function bindSave() {
+  all('[data-save]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const id = b.dataset.save!;
+        const active = saved.includes(id);
+        saved = active ? saved.filter((k) => k !== id) : [...saved, id];
+        announce(active ? 'Removed from wishlist' : 'Saved to wishlist');
+        b.classList.toggle('popped', !active);
+        record('saved', saved);
+        refreshSaved();
+      }),
+  );
+}
+bindSave();
 const bag = el<HTMLDialogElement>('#bag');
 function renderBag() {
   el('#photo-status').textContent = '';
@@ -140,31 +143,34 @@ function renderBag() {
 }
 const quick = el<HTMLDialogElement>('#quick');
 const quickForm = el<HTMLFormElement>('#quick-form');
-all('[data-quick]').forEach(
-  (button) =>
-    (button.onclick = () => {
-      const p = byId(button.dataset.quick!)!;
-      quickForm.dataset.product = p.id;
-      el('#quick-name').textContent = p.name;
-      el('#quick-price').textContent = money(p.price);
-      el<HTMLAnchorElement>('#quick-details').href = p.path;
-      el<HTMLImageElement>('img', quick).src = p.image;
-      el('#quick-sizes').replaceChildren(
-        ...p.sizes.map((size) => {
-          const label = document.createElement('label');
-          const input = document.createElement('input');
-          input.type = 'radio';
-          input.name = 'size';
-          input.required = true;
-          input.value = size;
-          input.checked = size === 'One size';
-          label.append(input, size);
-          return label;
-        }),
-      );
-      quick.showModal();
-    }),
-);
+function bindQuick() {
+  all('[data-quick]').forEach(
+    (button) =>
+      (button.onclick = () => {
+        const p = byId(button.dataset.quick!)!;
+        quickForm.dataset.product = p.id;
+        el('#quick-name').textContent = p.name;
+        el('#quick-price').textContent = money(p.price);
+        el<HTMLAnchorElement>('#quick-details').href = p.path;
+        el<HTMLImageElement>('img', quick).src = p.image;
+        el('#quick-sizes').replaceChildren(
+          ...p.sizes.map((size) => {
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'size';
+            input.required = true;
+            input.value = size;
+            input.checked = size === 'One size';
+            label.append(input, size);
+            return label;
+          }),
+        );
+        quick.showModal();
+      }),
+  );
+}
+bindQuick();
 document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) =>
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -337,3 +343,12 @@ photoButton.onclick = async () => {
     photoButton.disabled = false;
   }
 };
+
+import { watchCatalogue } from './live';
+watchCatalogue(() => {
+  if (quick.open) quick.close();
+  bindSave();
+  bindQuick();
+  restore();
+  if (el<HTMLDialogElement>('#search').open) search();
+});

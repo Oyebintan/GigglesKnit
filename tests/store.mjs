@@ -72,6 +72,10 @@ async function pageAt(width, path = '/', reducedMotion = 'reduce') {
   p.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
   });
+  await p.route('https://*.supabase.co/**', (route) =>
+    route.fulfill({ json: [{ revision: 1, products: items }] }),
+  );
+  await p.routeWebSocket(/supabase[.]co/, () => {});
   await p.goto(base + path);
   return p;
 }
@@ -160,6 +164,7 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
   );
   await p.locator('.card .save').first().click();
   await p.locator('#wishlist').click();
+  await p.locator('[data-wishlist].loaded').waitFor();
   assert.equal(await p.locator('.card:visible').count(), 1);
   await p.locator('.card:visible .save').click();
   assert(await p.locator('#no-saved').isVisible());
@@ -295,7 +300,7 @@ test('mobile studio rejects other users, unlocks and publishes Supabase catalogu
     await p.setInputFiles('[name=image]', 'public/images/' + (items[0].photo || items[0].id + '.webp'));
     await p.locator('#preview').waitFor();
     await p.click('#edit button');
-    await p.getByText(/Saved\. Publishing/).waitFor();
+    await p.getByText(/Saved\. Live/).waitFor();
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
   await save();
@@ -309,10 +314,59 @@ test('mobile studio rejects other users, unlocks and publishes Supabase catalogu
   await p.locator('article button').first().click();
   p.on('dialog', (d) => d.accept());
   await p.click('#remove');
-  await p.getByText(/Saved\. Publishing/).waitFor();
+  await p.getByText(/Saved\. Live/).waitFor();
   assert.deepEqual(products, items);
   assert.equal(updates, 3);
   const storage = await p.evaluate(() => JSON.stringify(localStorage));
   assert(!storage.includes(token) && !storage.includes(password));
+  await p.close();
+});
+test('open storefront sees new designs, price updates and removals before a build', async () => {
+  const p = await browser.newPage({ baseURL, viewport: { width: 390, height: 840 } });
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', (e) => errors.push(e.message));
+  let revision = 1;
+  const sample = {
+    ...items[0],
+    name: 'Live Sample',
+    id: 'live-sample',
+    category: 'tops',
+    photo: 'live.jpg',
+    price: 16000,
+    fresh: true,
+  };
+  let products = items;
+  await p.routeWebSocket(/supabase[.]co/, () => {});
+  await p.route('https://*.supabase.co/**', (route) =>
+    route.request().url().includes('/storage/')
+      ? route.fulfill({ path: 'public/images/studio.webp' })
+      : route.fulfill({ json: [{ revision, products }] }),
+  );
+  const refresh = async () => {
+    revision++;
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  };
+  await p.goto(base + '/shop/');
+  products = [sample, ...items];
+  await refresh();
+  await p.locator('[data-id=live-sample] a').click();
+  await p.locator('.info h1', { hasText: 'Live Sample' }).waitFor();
+  await p.locator('#purchase input[value=M]').check();
+  await p.locator('#purchase button[type=submit]').click();
+  await p.locator('#amount', { hasText: '₦16,000' }).waitFor();
+  sample.price = 21000;
+  await refresh();
+  await p.locator('#amount', { hasText: '₦21,000' }).waitFor();
+  assert(
+    new URL(await p.locator('#checkout').getAttribute('href')).searchParams
+      .get('text')
+      .includes('₦21,000'),
+  );
+  products = items;
+  await refresh();
+  await p.locator('#empty-bag').waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByText(/no longer available/).waitFor();
+  assert(await p.locator('#purchase').isHidden());
   await p.close();
 });

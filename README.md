@@ -25,11 +25,13 @@ The Supabase project administrator creates the designated account once in [Authe
 
 Use **Add design** or **Edit** and check the 4:5 preview before saving. Images upload to Supabase Storage. Saving checks the catalogue revision to prevent overwriting edits made on another phone. If a conflict occurs, reload and repeat the edit. Removing a product keeps previously shared photo files available. The campaign banner is separate.
 
-[GitHub Actions](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml) checks Supabase every 10 minutes. GitHub may delay or skip scheduled runs and disables schedules on public repositories after 60 days of inactivity. Use Run workflow to sync manually if needed. On changes it validates the products and photos, rebuilds the pages and sitemap and pushes an updated snapshot and release together. The shop can serve its last published version even if Supabase is unavailable.
+The shop reads the public Supabase catalogue on page load and receives edits over Supabase Realtime. Open tabs refresh on return and check every 30 seconds while disconnected. A new design opens at `products/view/?id=…` until its static page is generated. If Supabase is unavailable, shoppers see the last published snapshot. Realtime connections, messages, storage and egress count toward Supabase free quotas.
+
+[GitHub Actions](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml) checks Supabase every 10 minutes for static SEO pages, sitemap and backup updates. GitHub may delay or skip scheduled runs and disables schedules on public repositories after 60 days of inactivity. Use Run workflow to sync manually if needed. On changes it validates the products and photos, rebuilds the pages and sitemap and pushes an updated snapshot and release together. The shop can serve its last published version even if Supabase is unavailable.
 
 ## Development
 
-Supabase is the source of truth. The local editor is only for offline experiments. Its changes are overwritten by the next sync. Use a clean checkout and run `node scripts/pull-catalog.mjs` before testing the cloud catalogue. For a new project apply the SQL files in supabase (catalog first), provision the single private owner email and seed store_catalog row 1 with the current products. Configure the public URL and publishable key in public/admin/config.js and update the allowed project host in the admin CSP and tests.
+Supabase is the source of truth. The local editor is only for offline experiments. Its changes are overwritten by the next sync. Use a clean checkout and run `node scripts/pull-catalog.mjs` before testing the cloud catalogue. For a new project apply the SQL files in supabase (catalog first, then owner and realtime), provision the single private owner email and seed store_catalog row 1 with the current products. Configure the public URL and publishable key in public/admin/config.js and update the allowed project host in the admin CSP and tests.
 
 ## How ordering works
 

@@ -27,6 +27,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
         (p) =>
           p && (
             <a
+              data-feature={p.id}
               class:list={['hotspot', { shirt: p.id === 'dune-shirt' }]}
               href={p.path}
               aria-label={'Shop ' + p.name}
@@ -123,7 +124,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
       {groups.map(
         (g, i) =>
           selection(g).length > 0 && (
-            <a href={local('/collections/' + g + '/')}>
+            <a data-group={g} href={local('/collections/' + g + '/')}>
               <img
                 loading="lazy"
                 src={(photos[i] ?? selection(g)[0]).image}
