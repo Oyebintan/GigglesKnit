@@ -1,0 +1,39 @@
+---
+import { Heart, Plus } from '@lucide/astro';
+import { money, type Product } from '../catalog';
+interface Props {
+  p: Product;
+  eager?: boolean;
+  heading: 'h2' | 'h3';
+}
+const { p, eager, heading: Heading } = Astro.props;
+---
+
+<article class="card" data-id={p.id} data-price={p.price}>
+  <a href={p.path}>
+    <div class="photo">
+      <img
+        src={p.image}
+        alt={p.name + ' in ' + p.color.toLowerCase()}
+        width="555"
+        height="692"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    </div>
+    <Heading class="product-name">{p.name}</Heading>
+    <span>{money(p.price)}</span>
+  </a>
+  <button
+    class="quick-add"
+    data-quick={p.id}
+    aria-label={'Quick add ' + p.name}
+    aria-haspopup="dialog"
+    title="Quick add"
+  >
+    <Plus size={18} />
+    <span>Quick add</span>
+  </button>
+  <button class="save" data-save={p.id} aria-label={'Save ' + p.name} aria-pressed="false">
+    <Heart size={19} />
+  </button>
+</article>

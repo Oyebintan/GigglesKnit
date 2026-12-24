@@ -1,4 +1,5 @@
 ---
+import InstagramLink from '../components/InstagramLink.astro';
 import SizePicker from '../components/SizePicker.astro';
 import Measurements from '../components/Measurements.astro';
 import { local } from '../path';
@@ -18,7 +19,7 @@ import {
   Trash,
   Download,
 } from '@lucide/astro';
-import { categories, collections, selection, chat } from '../catalog';
+import { categories, collections, selection, chat, instagram, phone } from '../catalog';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/playfair-display';
 import '@fontsource-variable/playfair-display/wght-italic.css';
@@ -39,7 +40,8 @@ const org = {
   name: 'GiggleKnit',
   url: href(local('/')),
   logo: href(local('/yarn.svg')),
-  telephone: '+2347017669954',
+  telephone: '+' + phone,
+  sameAs: [instagram],
   currenciesAccepted: 'NGN',
 };
 const collectionLinks = (keys: typeof categories) =>
@@ -158,9 +160,10 @@ const support = [
               <br />
               Made to order in Nigeria.
             </p>
-            <a class="row" href={chat}>
+            <a class="row" href={chat} aria-label="WhatsApp +234 701 766 9954">
               <MessageCircle size={17} /> +234 701 766 9954
             </a>
+            <InstagramLink />
           </div>
           <div>
             <h3>Shop</h3>
@@ -172,7 +175,7 @@ const support = [
             <h3>GiggleKnit</h3>
             <a href={local('/our-story/')}>Our story</a>
             <a href={local('/wishlist/')}>Wishlist</a>
-            <a href={chat}>Contact us</a>
+            <a href={local('/help/#contact')}>Contact us</a>
           </div>
           <div>
             <h3>Customer care</h3>

@@ -32,6 +32,7 @@ const groups: [Collection, string][] = [
         (p) =>
           p && (
             <a
+              data-feature={p.id}
               class:list={['hotspot', { shirt: p.id === 'dune-shirt' }]}
               href={p.path}
               aria-label={'Shop ' + p.name}
@@ -79,7 +80,7 @@ const groups: [Collection, string][] = [
   <section class="wrap fresh">
     <div class="between heading">
       <h2>
-        {arrivals.length ? 'Fresh off the hook' : 'Shop our pieces'}
+        <span data-arrivals>{arrivals.length ? 'Fresh off the hook' : 'Shop our pieces'}</span>
         <svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
           <path
             d="M5 20Q7 12 6 5M14 23L25 9M18 31L33 26"
@@ -101,7 +102,7 @@ const groups: [Collection, string][] = [
       {groups.map(
         ([g, id]) =>
           selection(g).length > 0 && (
-            <a href={local('/collections/' + g + '/')}>
+            <a data-group={g} href={local('/collections/' + g + '/')}>
               <img
                 loading="lazy"
                 src={(campaignPiece(id) ?? selection(g)[0]).image}

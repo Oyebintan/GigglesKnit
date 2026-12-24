@@ -1,0 +1,53 @@
+name: Publish catalogue
+on:
+  push:
+    branches: [main]
+    paths: ['src/products.json', 'public/images/**', 'public/admin/**']
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publish-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Pull public catalogue
+        id: sync
+        run: |
+          node scripts/pull-catalog.mjs
+          git add src/products.json public/images
+          if ! git diff --cached --quiet; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - run: npm run build:pages
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
+      - name: Publish verified files to the Pages branch
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f dist/.nojekyll
+          test -f dist/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync published designs from Supabase"
+          fi
+          git fetch origin gh-pages
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pages-index"
+          git read-tree --empty
+          git add -f dist
+          tree=$(git write-tree --prefix=dist/)
+          commit=$(git commit-tree "$tree" -p FETCH_HEAD -m "Publish catalogue from $(git rev-parse --short HEAD)")
+          git push --atomic origin HEAD:refs/heads/main "$commit:refs/heads/gh-pages"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

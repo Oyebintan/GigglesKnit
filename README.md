@@ -2,7 +2,7 @@
 
 [Visit the store on GitHub Pages](https://oyebintan.github.io/GigglesKnit/)
 
-GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse 12 pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp.
+GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse 12 pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp. Customers can also reach the store on [Instagram](https://www.instagram.com/_sheisiteoluwa_/).
 
 ![GiggleKnit daisy crochet set and unisex striped shirt](public/images/studio.webp)
 
@@ -15,23 +15,23 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:4321/>. The wishlist and bag use browser storage. The catalog, styles, fonts and images load from the same site.
+Open <http://localhost:4321/>. The wishlist and bag use browser storage. The static catalogue is bundled with the site. Supabase provides live updates and new photos.
 
-## Local catalogue dashboard
+## Mobile studio
 
-After installing dependencies, run `npm run admin` and open <http://127.0.0.1:4322/> on the same computer. Use a trusted computer and stop the editor with Ctrl+C when finished. It binds only to loopback. Never forward this port or host the editor publicly.
+Open [the owner dashboard](https://oyebintan.github.io/GigglesKnit/admin/) on a phone or computer. Sign in with your Supabase Auth email and password. Sign out when finished. Reloading or 15 minutes of inactivity locks the editor. Revoke any old studio tokens in [GitHub settings](https://github.com/settings/personal-access-tokens).
 
-Add a design with a unique name, price, colour, category, fit, description and a JPEG, PNG or WebP under 10 MB. Photos are cropped to 4:5 and saved as WebP. Check the crop before publishing. Removing a design updates [src/products.json](src/products.json) and keeps its photo so shared photo links still work. Keep at least one design. The homepage campaign photograph is separate and does not change automatically.
+The Supabase project administrator creates the designated account once in [Authentication → Users](https://supabase.com/dashboard/project/xwsivzqwxqiezojvhusa/auth/users) using Add user → Create new user and Auto Confirm User. The email must match the private owner record. The app has no sign-up form. The sign-in screen is public. Owner membership is enforced by database and Storage policies. Never put service keys or passwords in this repository.
 
-Check your changes with `npm run dev`. Review the changes before publishing from the repository with GitHub write access.
+Use **Add design** or **Edit** and check the 4:5 preview before saving. Images upload to Supabase Storage. Saving checks the catalogue revision to prevent overwriting edits made on another phone. If a conflict occurs, reload and repeat the edit. Removing a product keeps previously shared photo files available. The campaign banner is separate.
 
-```sh
-git add src/products.json public/images
-git diff --cached --stat
-git commit -m "Update GiggleKnit catalogue"
-git push origin main
-npm run publish:pages
-```
+The shop reads the public Supabase catalogue on page load and receives edits over Supabase Realtime. Open tabs refresh on return and check every 30 seconds while disconnected. A new design opens at `products/view/?id=…` until its static page is generated. If Supabase is unavailable, shoppers see the last published snapshot. Realtime connections, messages, storage and egress count toward Supabase free quotas.
+
+[GitHub Actions](https://github.com/Oyebintan/GigglesKnit/actions/workflows/catalog.yml) checks Supabase every 10 minutes for static SEO pages, sitemap and backup updates. GitHub may delay or skip scheduled runs and disables schedules on public repositories after 60 days of inactivity. Use Run workflow to sync manually if needed. On changes it validates the products and photos, rebuilds the pages and sitemap and pushes an updated snapshot and release together. The shop can serve its last published version even if Supabase is unavailable.
+
+## Development
+
+Supabase is the source of truth. The local editor is only for offline experiments. Its changes are overwritten by the next sync. Use a clean checkout and run `node scripts/pull-catalog.mjs` before testing the cloud catalogue. For a new project apply the SQL files in supabase (catalog first, then owner and realtime), provision the single private owner email and seed store_catalog row 1 with the current products. Configure the public URL and publishable key in public/admin/config.js and update the allowed project host in the admin CSP and tests.
 
 ## How ordering works
 
@@ -48,7 +48,7 @@ There is no payment processor, stock reservation or order database. The chat is 
 
 | File                                                 | Purpose                                                            |
 | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| [src/catalog.ts](src/catalog.ts)                     | Sizes, collections and WhatsApp destination                        |
+| [src/catalog.ts](src/catalog.ts)                     | Sizes, collections, WhatsApp and Instagram                         |
 | [public/images](public/images)                       | Product images named after their IDs, plus the wide campaign image |
 | [src/pages/index.astro](src/pages/index.astro)       | Homepage, shoppable campaign, new arrivals and category images     |
 | [src/scripts/shop.ts](src/scripts/shop.ts)           | Search terms, wishlist, bag and checkout                           |
@@ -56,7 +56,7 @@ There is no payment processor, stock reservation or order database. The chat is 
 | [src/styles/global.css](src/styles/global.css)       | Shared type, palette, spacing, interaction and motion styles       |
 | [src/pages](src/pages)                               | Individual pages, customer guidance, sitemap and robots file       |
 
-For a new design, add an entry to the catalog and a matching WebP image in a 4:5 portrait crop. Keep published IDs stable so saved bags and shared links continue working. Set `fresh: true` to feature a piece in New In. Review homepage image choices and search terms when changing the range. If the contact number changes, update visible text, metadata and checkout assertions too.
+Manage live designs through the mobile studio.
 
 ## Test a release
 
@@ -74,7 +74,7 @@ Run `npm run format` to format source files. The lockfile overrides two transiti
 
 The public store runs at **https://oyebintan.github.io/GigglesKnit/**. GitHub publishes the root of the `gh-pages` branch over HTTPS. The `main` branch contains the source. Pushing source changes alone does not publish a release.
 
-After committing and pushing your changes to `main`, run `npm run publish:pages` from a clean checkout with Chromium installed and GitHub push access. This builds for the project subdirectory, tests it, and pushes the contents of `dist` to `gh-pages` without force-pushing. GitHub then runs [Pages build and deployment](https://github.com/Oyebintan/GigglesKnit/actions).
+For other source changes outside the automatic publishing paths, after pushing to `main`, run `npm run publish:pages` from a clean checkout with Chromium installed and GitHub push access. This builds for the project subdirectory, tests it, and pushes the contents of `dist` to `gh-pages` without force-pushing. GitHub then runs [Pages build and deployment](https://github.com/Oyebintan/GigglesKnit/actions).
 
 Use `npm run verify:pages` for the same checks without publishing. The [sitemap](https://oyebintan.github.io/GigglesKnit/sitemap.xml) includes the project path. Submit this exact URL in Search Console since the domain-level robots file is outside this repository.
 

@@ -5,8 +5,11 @@ import SizePicker from '../../components/SizePicker.astro';
 import Products from '../../components/Products.astro';
 import { products, collections, money, whatsapp } from '../../catalog';
 import { Heart, ShoppingBag, ChevronDown, ChevronRight, MessageCircle, ZoomIn, X } from '@lucide/astro';
-export const getStaticPaths = () =>
-  products.map((product) => ({ params: { id: product.id }, props: { product } }));
+export const getStaticPaths = () => [
+  ...products.map((product) => ({ params: { id: product.id }, props: { product } })),
+  { params: { id: 'view' }, props: { product: products[0] } },
+];
+const pending = Astro.params.id === 'view';
 const p = Astro.props.product;
 const href = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const trail = [
@@ -57,12 +60,16 @@ const ask = whatsapp(
 ---
 
 <Layout
+  noindex={pending}
   title={p.name + ' – ' + money(p.price) + ' | GiggleKnit Nigeria'}
   description={p.description + ' Made to order for ' + money(p.price) + '.'}
   image={p.image}
-  schema={schema}
+  schema={pending ? [] : schema}
 >
-  <section class="wrap detail">
+  <p id="availability" class="wrap section" hidden={!pending}>
+    Loading design…
+  </p>
+  <section class="wrap detail" data-live-view={pending ? 'yes' : 'no'} hidden={pending}>
     <div class="row crumbs">
       {trail.map(([label, path], i) =>
         i < 2 ? (
@@ -138,12 +145,10 @@ const ask = whatsapp(
         </details>
       </div>
     </div>
-    {related.length > 0 && (
-      <>
-        <h2>You may also like</h2>
-        <Products heading="h3" items={related} />
-      </>
-    )}
+    <div data-related hidden={!related.length}>
+      <h2>You may also like</h2>
+      <Products heading="h3" items={related} />
+    </div>
   </section>
   <dialog id="zoom" aria-label={p.name}>
     <button data-close aria-label="Close image">

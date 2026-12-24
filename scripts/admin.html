@@ -226,7 +226,7 @@
               info = document.createElement('strong'),
               price = document.createElement('small'),
               remove = document.createElement('button');
-            img.src = '/images/' + p.id + '.webp';
+            img.src = '/images/' + (p.photo || p.id + '.webp');
             img.alt = p.color;
             info.textContent = p.name;
             price.textContent = '₦' + p.price.toLocaleString('en-NG') + ' · ' + p.fit;

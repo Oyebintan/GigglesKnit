@@ -1,6 +1,8 @@
 import catalog from './products.json';
 import { local } from './path';
 export const phone = '2347017669954';
+export const instagramHandle = '_sheisiteoluwa_';
+export const instagram = 'https://www.instagram.com/' + instagramHandle + '/';
 export const whatsapp = (message: string) =>
   'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
 export const chat = whatsapp('Hi GiggleKnit! I have a question about your knitwear.');
@@ -38,8 +40,9 @@ export const collections = {
 };
 export type Collection = keyof typeof collections;
 export const categories = Object.keys(collections) as Collection[];
-type Item = {
+export type Item = {
   id: string;
+  photo?: string;
   name: string;
   price: number;
   color: string;
@@ -49,13 +52,14 @@ type Item = {
   fresh?: boolean;
 };
 const items: Item[] = catalog as Item[];
-export const products = items.map((item) => ({
+export const makeProduct = (item: Item) => ({
   ...item,
   path: local('/products/' + item.id + '/'),
-  image: local('/images/' + item.id + '.webp'),
+  image: local('/images/' + (item.photo ?? item.id + '.webp')),
   sizes:
     item.category === 'hats' ? ['One size', 'Custom'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'],
-}));
+});
+export const products = items.map(makeProduct);
 export type Product = (typeof products)[number];
 export function selection(key: Collection) {
   return products.filter((p) => (key === 'new-in' ? p.fresh : p.category === key || p.fit === key));

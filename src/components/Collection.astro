@@ -17,10 +17,8 @@ const [name, description] = category
 const items = category ? selection(category) : products;
 const visibleItems = items.length ? items : products;
 const urls = [
-  ['Shop all', '/shop/'],
-  ...categories
-    .filter((c) => selection(c).length)
-    .map((c) => [collections[c][0], '/collections/' + c + '/']),
+  { label: 'Shop all', path: '/shop/', key: undefined },
+  ...categories.map((key) => ({ label: collections[key][0], path: '/collections/' + key + '/', key })),
 ];
 const schema = [
   {
@@ -43,11 +41,11 @@ const schema = [
   noindex={!items.length}
   schema={items.length ? schema : []}
 >
-  <section class="wrap section">
+  <section class="wrap section" data-collection={category || ''}>
     <div class="between">
       <div class="row title">
         <h1>{name}</h1>
-        <span>
+        <span data-count>
           {items.length} {items.length === 1 ? 'piece' : 'pieces'}
         </span>
       </div>
@@ -61,20 +59,28 @@ const schema = [
       </label>
     </div>
     <div class="filters" role="navigation" aria-label="Collections">
-      {urls.map(([label, path]) => (
-        <a href={local(path)} aria-current={Astro.url.pathname === local(path) ? 'page' : undefined}>
+      {urls.map(({ label, path, key }) => (
+        <a
+          data-filter={key}
+          hidden={key && !selection(key).length}
+          href={local(path)}
+          aria-current={Astro.url.pathname === local(path) ? 'page' : undefined}
+        >
           {label}
         </a>
       ))}
     </div>
-    {!items.length && <p>This collection is empty. Showing all {products.length} available designs.</p>}
+    <p data-empty-collection hidden={!!items.length}>
+      This collection is empty. Showing all available designs.
+    </p>
     <Products items={visibleItems} eager />
   </section>
 </Layout>
 <script>
   const sort = document.querySelector<HTMLSelectElement>('#sort')!;
   const grid = document.querySelector<HTMLElement>('.products')!;
-  const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+  const readCards = () => Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+  let cards = readCards();
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const current = filters.querySelector<HTMLElement>('[aria-current]');
   if (current) filters.scrollLeft = current.offsetLeft + (current.offsetWidth - filters.clientWidth) / 2;
@@ -98,6 +104,10 @@ const schema = [
     history.replaceState(history.state, '', url);
     reorder();
   };
+  grid.addEventListener('cataloguechange', () => {
+    cards = readCards();
+    reorder();
+  });
   restoreSort();
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) restoreSort();

@@ -1,9 +1,11 @@
-import { products, money, whatsapp, selection } from '../catalog';
+import { watchCatalogue, updateSizes } from './live';
+import { products, money, whatsapp, selection, type Product } from '../catalog';
 
 const el = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
   root.querySelector<T>(selector)!;
 const all = (selector: string) => document.querySelectorAll<HTMLElement>(selector);
-const productMap = new Map(products.map((p) => [p.id, p]));
+const indexProducts = () => new Map(products.map((p) => [p.id, p]));
+let productMap = indexProducts();
 const byId = (id: string) => productMap.get(id);
 type Line = { id: string; size: string; qty: number };
 function isLine(value: unknown): value is Line {
@@ -73,28 +75,27 @@ function refreshSaved() {
   all('[data-save]').forEach((b) => {
     const active = saved.includes(b.dataset.save!);
     b.setAttribute('aria-pressed', String(active));
-    b.setAttribute('aria-label', (active ? 'Unsave ' : 'Save ') + byId(b.dataset.save!)!.name);
+    b.setAttribute('aria-label', (active ? 'Unsave ' : 'Save ') + (byId(b.dataset.save!)?.name ?? ''));
   });
   document.querySelector('[data-wishlist]')?.classList.add('loaded');
   el('#wishlist').classList.toggle('has-saved', !!saved.length);
   all('[data-wishlist] .card').forEach((card) => (card.hidden = !saved.includes(card.dataset.id!)));
   all('#no-saved').forEach((box) => (box.hidden = !!saved.length));
 }
-all('[data-save]').forEach(
-  (b) =>
-    (b.onclick = () => {
-      const id = b.dataset.save!;
-      const active = saved.includes(id);
-      saved = active ? saved.filter((k) => k !== id) : [...saved, id];
-      announce(active ? 'Removed from wishlist' : 'Saved to wishlist');
-      b.classList.toggle('popped', !active);
-      record('saved', saved);
-      const visible = [...all('[data-wishlist] .card:not([hidden]) [data-save]')];
-      const index = visible.indexOf(b);
-      refreshSaved();
-      if (index !== -1) (visible[index + 1] ?? visible[index - 1] ?? el('#no-saved a')).focus();
-    }),
-);
+document.addEventListener('click', (event) => {
+  const b = event.target instanceof Element && event.target.closest<HTMLElement>('[data-save]');
+  if (!b) return;
+  const id = b.dataset.save!;
+  const active = saved.includes(id);
+  saved = active ? saved.filter((k) => k !== id) : [...saved, id];
+  announce(active ? 'Removed from wishlist' : 'Saved to wishlist');
+  b.classList.toggle('popped', !active);
+  record('saved', saved);
+  const visible = [...all('[data-wishlist] .card:not([hidden]) [data-save]')];
+  const index = visible.indexOf(b);
+  refreshSaved();
+  if (index !== -1) (visible[index + 1] ?? visible[index - 1] ?? el('#no-saved a')).focus();
+});
 const bag = el<HTMLDialogElement>('#bag');
 function renderBag() {
   el('#photo-status').textContent = '';
@@ -170,32 +171,21 @@ function renderBag() {
 }
 const quick = el<HTMLDialogElement>('#quick');
 const quickForm = el<HTMLFormElement>('#quick-form');
-all('[data-quick]').forEach(
-  (button) =>
-    (button.onclick = () => {
-      const p = byId(button.dataset.quick!)!;
-      quickForm.dataset.product = p.id;
-      el('#quick-name').textContent = p.name;
-      el('#quick-price').textContent = money(p.price);
-      el<HTMLAnchorElement>('#quick-details').href = p.path;
-      el<HTMLImageElement>('img', quick).src = p.image;
-      el('.sizes', quick).replaceChildren(
-        ...p.sizes.map((size) => {
-          const label = document.createElement('label');
-          const input = document.createElement('input');
-          input.type = 'radio';
-          input.name = 'size';
-          input.required = true;
-          input.value = size;
-          input.checked = size === 'One size';
-          label.append(input, size);
-          return label;
-        }),
-      );
-      quick.showModal();
-      quick.scrollTop = 0;
-    }),
-);
+function fillQuick(p: Product) {
+  quickForm.dataset.product = p.id;
+  el('#quick-name').textContent = p.name;
+  el('#quick-price').textContent = money(p.price);
+  el<HTMLAnchorElement>('#quick-details').href = p.path;
+  el<HTMLImageElement>('img', quick).src = p.image;
+  updateSizes(el('.sizes', quick), p.sizes, quick.open);
+}
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element && event.target.closest<HTMLElement>('[data-quick]');
+  if (!button) return;
+  fillQuick(byId(button.dataset.quick!)!);
+  quick.showModal();
+  quick.scrollTop = 0;
+});
 document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) =>
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -242,29 +232,31 @@ const keywords: Record<string, string> = {
   'shell-bikini': 'swimwear beachwear set',
 };
 const input = el<HTMLInputElement>('#search input');
-const arrivals = selection('new-in');
 const normalise = (value: string) =>
   value
     .toLowerCase()
     .replace(/['’]s\b/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-const searchIndex = products.map((p) => ({
-  product: p,
-  text: normalise(
-    [
-      p.name,
-      p.color,
-      p.fit,
-      p.category,
-      keywords[p.id],
-      p.description,
-      p.id === 'ruby-beanie' ? 'knit' : 'crochet knit',
-      p.fresh ? 'new in' : '',
-    ].join(' '),
-  ),
-}));
+const indexSearch = () =>
+  products.map((p) => ({
+    product: p,
+    text: normalise(
+      [
+        p.name,
+        p.color,
+        p.fit,
+        p.category,
+        keywords[p.id],
+        p.description,
+        p.id === 'ruby-beanie' ? 'knit' : 'crochet knit',
+        p.fresh ? 'new in' : '',
+      ].join(' '),
+    ),
+  }));
+let searchIndex = indexSearch();
 function search() {
+  const arrivals = selection('new-in');
   const query = normalise(input.value);
   const terms = query.split(' ');
   const results = el('#results');
@@ -373,3 +365,19 @@ photoButton.onclick = async () => {
     photoButton.disabled = false;
   }
 };
+
+watchCatalogue(() => {
+  productMap = indexProducts();
+  searchIndex = indexSearch();
+  if (quick.open) {
+    const product = byId(quickForm.dataset.product!);
+    if (product) fillQuick(product);
+    else {
+      if (el<HTMLDialogElement>('#sizing').open) el<HTMLDialogElement>('#sizing').close();
+      quick.close();
+      announce('This design is no longer available.');
+    }
+  }
+  restore();
+  if (el<HTMLDialogElement>('#search').open) search();
+});

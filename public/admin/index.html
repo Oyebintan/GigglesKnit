@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; connect-src https://xwsivzqwxqiezojvhusa.supabase.co; img-src 'self' https://xwsivzqwxqiezojvhusa.supabase.co blob: data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GiggleKnit · Catalogue</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #fff9f4;
+      color: #321926;
+      font: 16px/1.5 system-ui;
+      margin: 4vw auto;
+      padding: 0 4vw;
+      max-width: 1250px;
+    }
+    h1,
+    h2 {
+      font: normal 2rem Georgia;
+      margin: 0 0 1rem;
+      color: #832044;
+    }
+    h1 {
+      font-size: 2.8rem;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(300px, 2fr) 3fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    form,
+    article {
+      background: white;
+      border: 1px solid #eadbdc;
+      border-radius: 18px;
+      padding: 1.5rem;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    input:not([type='checkbox']),
+    textarea,
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #dac6ca;
+      border-radius: 10px;
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      color: inherit;
+      background: white;
+    }
+    button {
+      cursor: pointer;
+      background: #882244;
+      color: white;
+      border: 0;
+    }
+    article {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      padding: 12px;
+    }
+    article button {
+      margin-left: auto;
+      width: auto;
+      font-size: 14px;
+      color: #882244;
+      background: #fceff2;
+    }
+    img {
+      width: 72px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 9px;
+    }
+    small {
+      display: block;
+      color: #745966;
+    }
+    output {
+      display: block;
+      position: sticky;
+      top: 0;
+      background: #ffefdd;
+      margin: 1rem 0;
+      color: #702341;
+    }
+    output:not(:empty) {
+      padding: 12px;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+      }
+      form {
+        margin-bottom: 2rem;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      max-width: 840px;
+    }
+    main {
+      display: block;
+    }
+    h1 {
+      font-style: italic;
+      letter-spacing: -2px;
+      margin: 20px 0 4px;
+    }
+    h2 {
+      font-size: 1.5rem;
+    }
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+      min-width: 0;
+    }
+    button {
+      min-height: 44px;
+      background: linear-gradient(120deg, #801c43, #b13953);
+    }
+    .bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bar button {
+      width: auto;
+    }
+    article {
+      padding: 10px;
+      gap: 10px;
+    }
+    article button {
+      flex: none;
+    }
+    strong {
+      overflow-wrap: anywhere;
+    }
+    output {
+      z-index: 2;
+    }
+    a {
+      color: #862245;
+    }
+    #unlock {
+      max-width: 440px;
+      margin: 6vh auto;
+    }
+    #preview {
+      width: 150px;
+      height: auto;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    .plain {
+      color: #842444;
+      background: #fff0ed;
+    }
+    #remove {
+      background: white;
+      color: #99213b;
+    }
+  </style>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <h1>GiggleKnit</h1>
+  <small>STUDIO &nbsp; / &nbsp; PRODUCT CATALOGUE</small>
+  <output role="status"></output>
+  <form id="unlock" method="post">
+    <h2>Owner sign-in</h2>
+    <label>Email<input name="email" type="email" autocomplete="username" required /></label>
+    <label
+      >Password<input name="password" type="password" autocomplete="current-password" required
+    /></label>
+    <button>Sign in</button>
+    <small>Use your GiggleKnit owner account. Your session locks after 15 minutes of inactivity.</small>
+    <details>
+      <summary>Forgot your password?</summary>
+      Open
+      <a
+        href="https://supabase.com/dashboard/project/xwsivzqwxqiezojvhusa/auth/users"
+        target="_blank"
+        rel="noreferrer"
+        >Supabase Users</a
+      >
+      and select your account to request a password reset.
+    </details>
+  </form>
+  <main hidden>
+    <div class="bar">
+      <a href="../" target="_blank" rel="noopener">View shop ↗</a
+      ><a href="https://github.com/Oyebintan/GigglesKnit/actions" target="_blank" rel="noopener"
+        >Publishing ↗</a
+      ><button id="lock" class="plain">Sign out</button>
+    </div>
+    <form hidden id="edit">
+      <h2>Add a design</h2>
+      <label>Product name<input name="name" maxlength="60" required /></label>
+      <label>Price in naira<input name="price" type="number" min="7000" max="80000" required /></label>
+      <label>Colour<input name="color" maxlength="60" required /></label>
+      <label
+        >Category<select name="category">
+          <option value="tops">Tops &amp; shirts</option>
+          <option value="dresses">Dresses &amp; sets</option>
+          <option value="hats">Hats</option>
+          <option value="bikinis">Bikinis</option>
+        </select></label
+      >
+      <label
+        >Fit<select name="fit">
+          <option value="women">Women</option>
+          <option value="unisex">Unisex</option>
+        </select></label
+      >
+      <label
+        >Description<textarea name="description" rows="3" maxlength="500" required></textarea>
+      </label>
+      <label
+        >Photo · centre crop to 4:5<input
+          type="file"
+          name="image"
+          accept="image/png,image/jpeg,image/webp"
+          required
+      /></label>
+      <img id="preview" hidden alt="Photo preview" />
+      <label><input type="checkbox" name="fresh" checked /> Show in New in</label>
+
+      <button>Save &amp; publish</button>
+      <button id="cancel" class="plain" type="button">Cancel</button>
+      <button id="remove" type="button">Remove design</button>
+    </form>
+    <section>
+      <div class="bar">
+        <h2>Designs</h2>
+        <button id="add">+ Add design</button>
+      </div>
+      <input type="search" placeholder="Search designs" aria-label="Search designs" />
+      <div id="list"></div>
+    </section>
+  </main>
+  <script type="module" src="./studio.js"></script>
+</html>
