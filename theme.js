@@ -6,7 +6,7 @@
   function apply(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('#theme-toggle')?.setAttribute('aria-pressed', String(dark));
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#1a1318' : '#fffcfa';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#fffcfa';
   }
   function restoreTheme() {
     let saved;
