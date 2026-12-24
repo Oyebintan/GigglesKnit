@@ -5,27 +5,36 @@ on:
     paths: ['src/products.json','public/images/**']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
-  id-token: write
 concurrency:
   group: publish-catalog
   cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: github-pages
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
           ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
       - run: npm run build:pages
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - uses: actions/deploy-pages@v4
+      - name: Publish verified files to the Pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f dist/.nojekyll
+          test -f dist/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pages-index"
+          git read-tree --empty
+          git add -f dist
+          tree=$(git write-tree --prefix=dist/)
+          commit=$(git commit-tree "$tree" -p FETCH_HEAD -m "Publish catalogue from $(git rev-parse --short HEAD)")
+          git push origin "$commit:refs/heads/gh-pages"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
