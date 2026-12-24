@@ -4,7 +4,7 @@
 
 GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse 12 pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp.
 
-![GiggleKnit daisy crochet set and unisex striped shirt](public/images/campaign.webp)
+![GiggleKnit daisy crochet set and unisex striped shirt](public/images/studio.webp)
 
 ## Run locally
 

@@ -167,3 +167,15 @@ test('no horizontal page overflow at narrow, tablet and desktop widths', async (
   }
   await p.close();
 });
+test('dark mode persists when shopping and can be turned off', async () => {
+  const p = await pageAt(375);
+  const button = p.locator('#theme-toggle');
+  await button.click();
+  assert.equal(await button.getAttribute('aria-pressed'), 'true');
+  await p.locator('.hotspot').first().click();
+  assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark');
+  await button.click();
+  await p.reload();
+  assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
+  await p.close();
+});

@@ -168,7 +168,7 @@ const ask = whatsapp(
   .crumbs {
     font-size: 14px;
     padding: 28px 0;
-    color: #765e53;
+    color: var(--muted, #765e53);
     flex-wrap: wrap;
   }
   .crumbs a:hover {
@@ -232,7 +232,7 @@ const ask = whatsapp(
     font-weight: 550;
   }
   .info p {
-    color: #604b40;
+    color: var(--muted, #604b40);
   }
   .colour {
     margin: 18px 0 22px;
@@ -281,7 +281,7 @@ const ask = whatsapp(
   label:hover span {
     border-color: var(--wine);
     color: var(--wine);
-    background: #f7e7e5;
+    background: var(--selected, #f7e7e5);
   }
   .custom {
     display: none;
@@ -316,7 +316,7 @@ const ask = whatsapp(
     .art img {
       max-height: 55vh;
       object-fit: contain;
-      background: #f4e9dd;
+      background: var(--selected, #f4e9dd);
     }
     .info {
       padding-top: 26px;

@@ -34,7 +34,7 @@ const { title, description } = Astro.props;
   article :global(li) {
     margin: 12px 0;
     line-height: 1.75;
-    color: #503a32;
+    color: var(--muted, #503a32);
   }
   article :global(a:not(.cta)) {
     color: var(--wine);

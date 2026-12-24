@@ -1,7 +1,7 @@
 :root {
   --wine: #922044;
   --ink: #2e1822;
-  --paper: #fffbf8;
+  --paper: #fffcfa;
   --line: #ecdde0;
   --berry: linear-gradient(108deg, #77163e, #b22b4e 66%, #ca4c56);
   --serif: 'Playfair Display Variable', Georgia, serif;
@@ -317,7 +317,7 @@ main {
 }
 .card span {
   font-size: 15px;
-  color: #664b40;
+  color: var(--muted, #664b40);
 }
 .save {
   border-radius: 50%;
@@ -357,7 +357,7 @@ footer {
 }
 .footcols p {
   margin: 10px 0;
-  color: #644d40;
+  color: var(--muted, #644d40);
 }
 .footcols h3 {
   margin: 6px 0;
@@ -456,7 +456,7 @@ dialog::backdrop {
 }
 .line small {
   display: block;
-  color: #72625a;
+  color: var(--muted, #72625a);
   font-size: 13px;
   font-weight: 400;
   margin: 6px 0 10px;
@@ -481,7 +481,7 @@ dialog::backdrop {
   padding: 30px 0 0;
 }
 #total p {
-  color: #6c544b;
+  color: var(--muted, #6c544b);
   font-size: 14px;
   margin: 12px 0 20px;
 }
@@ -516,7 +516,7 @@ dialog::backdrop {
 .intro p:not(.eyebrow) {
   max-width: 610px;
   margin: 18px auto 0;
-  color: #644d40;
+  color: var(--muted, #644d40);
 }
 details.faq {
   border-bottom: 1px solid var(--line);
@@ -528,7 +528,7 @@ details.faq {
 }
 .faq p {
   padding-top: 12px;
-  color: #624d43;
+  color: var(--muted, #624d43);
 }
 @media (max-width: 960px) {
   .wrap {
@@ -673,7 +673,7 @@ details.faq {
   box-shadow: 0 4px 18px #58132b22;
 }
 .card .save[aria-pressed='true'] {
-  color: #b2244b;
+  color: var(--muted, #b2244b);
 }
 html.paused :is(.notice, .notice span, .track, .track svg, .campaign img),
 html.paused .hotspot::after {
@@ -765,4 +765,86 @@ html.paused .hotspot::after {
 }
 [data-wishlist]:not(.loaded) .products {
   display: none;
+}
+#theme-toggle {
+  border-radius: 50%;
+  background: var(--soft, #f9eff0);
+  width: 36px;
+  height: 36px;
+  color: var(--wine);
+}
+#theme-toggle:hover {
+  background: var(--line);
+}
+#theme-toggle svg {
+  transition: transform 0.3s;
+}
+#theme-toggle:hover svg {
+  transform: rotate(20deg);
+}
+html:not([data-theme='dark']) #theme-toggle svg:last-child,
+html[data-theme='dark'] #theme-toggle svg:first-child {
+  display: none;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1a1318;
+  --ink: #fff6f1;
+  --wine: #ffabc2;
+  --line: #533b48;
+  --soft: #38242e;
+  --selected: #502937;
+  --muted: #dfcbd1;
+  --berry: linear-gradient(108deg, #a3224a, #bd345b 70%, #cb4356);
+}
+html[data-theme='dark'] .brand img {
+  filter: brightness(0) saturate(100%) invert(82%) sepia(22%) saturate(1237%) hue-rotate(294deg);
+}
+html[data-theme='dark'] :is(footer, .intro:not(.wrap)) {
+  background: linear-gradient(115deg, #30202b, #3d2330);
+}
+html[data-theme='dark'] :is(.copyright, header) {
+  border-color: var(--line);
+}
+html[data-theme='dark'] :is(#count, #feedback, .skip) {
+  color: var(--paper);
+}
+html[data-theme='dark'] .card .save[aria-pressed='true'] {
+  color: var(--wine);
+}
+html[data-theme='dark'] :is(.photo, .skip, #shop-menu div, dialog) {
+  background: var(--soft);
+}
+html[data-theme='dark'] .skip {
+  color: var(--ink);
+}
+html[data-theme='dark'] select option {
+  background: var(--paper);
+}
+html[data-theme='dark'] :focus-visible {
+  outline-color: var(--wine);
+}
+@media (max-width: 760px) {
+  .actions {
+    gap: clamp(4px, 2vw, 12px);
+  }
+  #theme-toggle {
+    width: 30px;
+    height: 30px;
+  }
+  #theme-toggle svg {
+    width: 17px;
+  }
+  .bar .brand {
+    margin-left: clamp(6px, 2.8vw, 16px);
+    font-size: clamp(20px, 6.1vw, 29px);
+  }
+  .actions > * {
+    min-width: 25px;
+  }
+}
+@media (max-width: 355px) {
+  .bar .brand img {
+    display: none;
+  }
 }

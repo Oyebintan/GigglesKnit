@@ -18,8 +18,8 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     <div class="campaign">
       <img
         fetchpriority="high"
-        src={local('/images/campaign.webp')}
-        alt="Burgundy Daisy Crochet Set and unisex Dune Stripe Shirt on linen mannequins"
+        src={local('/images/studio.webp')}
+        alt="Burgundy Daisy Crochet Set and unisex Dune Stripe Shirt on mannequins styled with sunglasses and gold jewellery"
         width="2042"
         height="770"
       />
@@ -150,15 +150,15 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at 4% 105%, #ffd0c4bc, transparent 48%),
-      linear-gradient(100deg, #fff4e59c, #ffece474 35%, transparent 62%),
+      radial-gradient(ellipse at 4% 105%, #fff1f280, transparent 48%),
+      linear-gradient(100deg, #ffffff75, #fffbfa46 33%, transparent 50%),
       linear-gradient(75deg, #f981920f, transparent);
   }
   .campaign img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 46%;
+    object-position: 50% top;
   }
   .hero .wrap {
     display: flex;
@@ -218,23 +218,23 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     position: absolute;
     display: grid;
     place-items: center;
-    background: #fffdf7;
+    background: var(--paper);
     width: 34px;
     height: 34px;
     border-radius: 50%;
     box-shadow:
       0 0 0 7px #ffffff5e,
       0 1px 9px #38150933;
-    top: 54%;
-    left: 56%;
+    top: 63%;
+    left: 59%;
     z-index: 2;
     transform: translate(-50%, -50%);
     color: var(--wine);
     transition: box-shadow 0.2s;
   }
   .hotspot:last-child {
-    left: 84%;
-    top: 41%;
+    left: 82%;
+    top: 52%;
   }
   .hotspot span {
     opacity: 0;
@@ -320,7 +320,7 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
   }
   @media (prefers-reduced-motion: no-preference) {
     .campaign img {
-      transform-origin: 62% 52%;
+      transform-origin: 62% 10%;
       animation: drift 16s ease-in-out infinite alternate;
     }
     .copy h1 span,
@@ -468,11 +468,14 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     .hero .wrap {
       min-height: 440px;
     }
+    .hotspot {
+      left: calc(50% + 115px);
+    }
     .campaign img {
-      object-position: 55% center;
+      object-position: 50% top;
     }
     .hotspot:last-child {
-      left: 87%;
+      left: min(90%, calc(50% + 355px));
     }
   }
   @media (max-width: 760px) {
@@ -508,12 +511,12 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
       background: linear-gradient(135deg, #ffe5d633, transparent 58%);
     }
     .campaign {
-      border-radius: 50% 50% 0 0 / 9% 9% 0 0;
+      border-radius: 50% 50% 0 0 / 4% 4% 0 0;
     }
     .hero {
       background:
-        radial-gradient(ellipse at 0 0, #ffdadfba, transparent 70%),
-        linear-gradient(135deg, #fff8ea, #ffdfcd);
+        radial-gradient(ellipse at 0 0, #ffe8eeaa, transparent 70%),
+        linear-gradient(135deg, #fffdfa, #fff3e8);
     }
     .track span {
       gap: 24px;
@@ -533,12 +536,12 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
       min-height: 0;
     }
     .hotspot {
-      left: 27%;
+      left: 33%;
       width: 28px;
       height: 28px;
     }
     .hotspot:last-child {
-      left: 73%;
+      left: 70%;
     }
     .groups > div {
       grid-template-columns: 1fr 1fr;
@@ -562,6 +565,38 @@ const groups: Collection[] = ['tops', 'dresses', 'bikinis', 'hats'];
     }
     .fresh {
       padding-top: 30px;
+    }
+  }
+
+  :global(html[data-theme='dark']) .hero {
+    background: linear-gradient(130deg, #311e2a, #1d141a);
+  }
+  :global(html[data-theme='dark']) .campaign:after {
+    background: linear-gradient(
+      90deg,
+      #1a1119fa 0%,
+      #291921ed 26%,
+      #26161ed9 38%,
+      #29172336 57%,
+      transparent 78%
+    );
+  }
+  :global(html[data-theme='dark']) .copy em {
+    background-image: linear-gradient(105deg, #ffb6ce, #ff839e);
+  }
+  :global(html[data-theme='dark']) .thread {
+    color: #ff92b1;
+  }
+  :global(html[data-theme='dark']) :is(.ribbon, .note) {
+    background: linear-gradient(100deg, #33202e, #432331);
+    border-color: var(--line);
+  }
+  :global(html[data-theme='dark']) .track svg {
+    fill: #ff9cb3;
+  }
+  @media (max-width: 760px) {
+    :global(html[data-theme='dark']) .campaign:after {
+      background: linear-gradient(#26151e26, transparent 55%);
     }
   }
 </style>
