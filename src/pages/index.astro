@@ -15,6 +15,34 @@ const groups: [Collection, string][] = [
   ['bikinis', 'shell-bikini'],
   ['hats', 'ruby-beanie'],
 ];
+const reviews = [
+  {
+    name: 'Lammyde',
+    quote:
+      'The shirt fits well and feels solid. Easy to style, and the ordering process was straightforward.',
+  },
+  {
+    name: 'Victoria',
+    quote:
+      'I love the little details in my set. It feels personal, and the fit is exactly what I hoped for.',
+  },
+  {
+    name: 'Arike',
+    quote: 'The colours are even lovelier in person. You can tell how much care went into every stitch.',
+  },
+  {
+    name: 'Zion',
+    quote:
+      'So cute and comfortable! I had questions about sizing, and they made the whole process feel easy.',
+  },
+];
+const brandNotes = [
+  'Handmade in Lagos',
+  'Nationwide delivery',
+  'Made to order, made for you',
+  'Your fit, your way',
+  'A little joy in every stitch',
+];
 ---
 
 <Layout
@@ -133,6 +161,42 @@ const groups: [Collection, string][] = [
     </div>
     <Products heading="h3" items={morePieces} withTemplate={false} />
   </section>
+  <section class="moving-pieces" aria-label="About GiggleKnit">
+    <div class="moving-window">
+      <div class="moving-track">
+        {[0, 1].map((copy) => (
+          <div class="moving-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {brandNotes.map((note) => (
+              <span class="moving-note">
+                <span aria-hidden="true">✳</span>
+                {note}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="wrap customer-notes" aria-labelledby="reviews-title">
+    <div class="between heading">
+      <div>
+        <p class="eyebrow">A little love from you</p>
+        <h2 id="reviews-title">Words from our customers</h2>
+      </div>
+      <span class="review-flower" aria-hidden="true">
+        ✳
+      </span>
+    </div>
+    <div class="review-grid">
+      {reviews.map((review) => (
+        <blockquote>
+          <span aria-hidden="true">“</span>
+          <p>{review.quote}</p>
+          <cite>— {review.name}</cite>
+        </blockquote>
+      ))}
+    </div>
+  </section>
   <section class="wrap home-steps" aria-labelledby="steps-title">
     <div class="steps-heading">
       <div>
@@ -194,6 +258,121 @@ const groups: [Collection, string][] = [
   </section>
 </Layout>
 <style>
+  .moving-pieces {
+    padding-block: 15px;
+    overflow: hidden;
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+  }
+  .moving-window {
+    overflow: hidden;
+  }
+  .moving-track {
+    display: flex;
+    width: max-content;
+    animation: glide 38s linear infinite;
+  }
+  .moving-window:hover .moving-track,
+  .moving-window:focus-within .moving-track {
+    animation-play-state: paused;
+  }
+  .moving-set {
+    display: flex;
+    align-items: center;
+  }
+  .moving-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 30px;
+    padding-inline: 25px;
+    white-space: nowrap;
+    color: var(--ink);
+    font: 500 clamp(20px, 2vw, 30px)/1.3 var(--serif);
+  }
+  .moving-note span {
+    color: var(--wine);
+    font: 22px/1 sans-serif;
+  }
+  @keyframes glide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .customer-notes {
+    padding-block: clamp(60px, 6vw, 100px);
+  }
+  .review-flower {
+    color: var(--wine);
+    font-size: 56px;
+    line-height: 1;
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .review-grid blockquote {
+    margin: 0;
+    padding: 25px;
+    border-radius: 18px;
+    background: #f6e9e7;
+    display: flex;
+    flex-direction: column;
+    min-height: 215px;
+  }
+  .review-grid blockquote:nth-child(2) {
+    background: #f4eee0;
+  }
+  .review-grid blockquote:nth-child(3) {
+    background: #e9eddf;
+  }
+  .review-grid blockquote:nth-child(4) {
+    background: #eee8f4;
+  }
+  .review-grid blockquote > span {
+    color: var(--wine);
+    font: 60px/0.8 var(--serif);
+  }
+  .review-grid p {
+    margin: 14px 0 20px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .review-grid cite {
+    margin-top: auto;
+    color: var(--wine);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  :global(html[data-theme='dark']) .review-grid blockquote {
+    background: var(--soft);
+  }
+  @media (max-width: 900px) {
+    .review-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .review-grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+    }
+    .review-grid blockquote {
+      flex: 0 0 min(82vw, 300px);
+      scroll-snap-align: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moving-track {
+      animation: none;
+    }
+    .moving-window {
+      overflow-x: auto;
+    }
+  }
   .hero {
     position: relative;
     background: linear-gradient(140deg, #ffdfdc, #fff0df 55%, #ffd4b9);

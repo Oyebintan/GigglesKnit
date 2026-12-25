@@ -1615,6 +1615,14 @@ footer::before {
   gap: 12px 24px;
   margin-top: 24px;
 }
+.footer-location {
+  color: #fff4ec;
+  font-weight: 700;
+}
+.footer-location span {
+  padding-inline: 7px;
+  color: #f3a0b9;
+}
 .footer-contact a {
   display: inline-flex;
   align-items: center;
