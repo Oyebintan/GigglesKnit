@@ -1187,14 +1187,12 @@ footer a:hover {
   color: #f793ab;
   margin-left: -0.045em;
 }
-.footer-wordmark span {
+.footer-wordmark svg {
   display: inline-block;
-  font:
-    500 0.3em/1 'DM Sans Variable',
-    sans-serif;
-  letter-spacing: 0;
+  width: 0.23em;
+  height: 0.23em;
   vertical-align: top;
-  margin: 0.12em 0 0 0.17em;
+  margin: 0.14em 0 0 0.13em;
 }
 .copyright {
   border-top: 1px solid #a769753d;
@@ -1637,6 +1635,22 @@ footer::before {
 }
 .footer-contact svg {
   color: #f3a0b9;
+}
+@media (max-width: 600px) {
+  .footer-contact {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .footer-contact a {
+    font-size: 14px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .footer-contact svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
 }
 .footer-wordmark {
   color: #f5a4bb;
