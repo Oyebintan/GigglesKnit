@@ -602,3 +602,14 @@ test(
     await p.close();
   },
 );
+
+test('custom orders link to the shop inboxes on mobile', async () => {
+  const p = await pageAt(350, '/collections/hats/');
+  const links = p.locator('#custom-order a');
+  assert.equal(await links.first().getAttribute('href'), 'https://ig.me/m/_sheisiteoluwa_');
+  const request = new URL(await links.last().getAttribute('href'));
+  assert.equal(request.origin + request.pathname, 'https://wa.me/2347017669954');
+  assert.match(request.searchParams.get('text'), /custom design/);
+  assert(await p.locator('#custom-order').evaluate(d => d.scrollWidth <= d.clientWidth));
+  await p.close();
+});

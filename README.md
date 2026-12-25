@@ -2,7 +2,7 @@
 
 [Visit the store on GitHub Pages](https://oyebintan.github.io/GigglesKnit/)
 
-GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse 12 pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp. Customers can also reach the store on [Instagram](https://www.instagram.com/_sheisiteoluwa_/).
+GiggleKnit is a mobile-friendly shop for made-to-order crochet and knitwear in Nigeria. The site uses Astro, TypeScript and static HTML. Customers browse pieces priced from ₦7,000 to ₦80,000, save favourites and send an itemised order request to **+234 701 766 9954** on WhatsApp. Customers can also reach the store on [Instagram](https://www.instagram.com/_sheisiteoluwa_/).
 
 ![GiggleKnit daisy crochet set and unisex striped shirt](public/images/studio.webp)
 
@@ -32,7 +32,7 @@ There is no payment processor, stock reservation or order database. The chat is 
 
 Open **3D & AR** on a product photo to rotate the mannequin or jump to either side or the back. **View in your space** appears on compatible devices over HTTPS. The models are illustrations based on the front photos. Unseen details and dimensions are estimates. Shoppers can request actual photos through the existing WhatsApp link.
 
-The viewer and model load only on request. Each original photo in `public/images` has a matching `.glb` in `public/models` with the same filename stem. New or replaced photos without a matching model keep the standard photo and zoom controls. To regenerate the original twelve models from the geometry and stitch patterns in `scripts/models`, run `node scripts/models/designs.mjs`.
+The viewer and model load only on request. Each original photo in `public/images` has a matching `.glb` in `public/models` with the same filename stem. New or replaced photos without a matching model keep the standard photo and zoom controls. To regenerate the bundled models from the geometry and stitch patterns in `scripts/models`, run `node scripts/models/designs.mjs`.
 
 ## Edit the shop
 

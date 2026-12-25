@@ -91,39 +91,98 @@ function head() {
   ]);
   oval(gold, [0, 0, 0], [8.6, 0.6, 6.7], 0, 0, 36);
 }
-head();
-const rib = await yarn('#9d0f2c');
-for (const cuff of [false, true]) {
-  const radius = profile(
-    cuff
-      ? [
-          [20, 10],
-          [21, 11],
-          [26, 11.3],
-          [27, 10.6],
-        ]
-      : [
-          [21, 10],
-          [29, 10],
-          [35, 8.5],
-          [38, 5.5],
-          [39, 0.1],
-        ],
-  );
-  ring(
-    rib,
-    cuff ? 20 : 21,
-    cuff ? 27 : 39,
-    (t, y) => {
-      const r = radius(y)[0] * (1 + 0.026 * cos(36 * t));
-      return [sin(t) * r, y + 2 * cos(t) * Math.min(1, (39 - y) / 6), cos(t) * r * 1.16 + 0.6];
-    },
-    144,
-    24,
-    repeat(6, cuff ? 0.9 : 2.5),
-  );
+for (const [id, colour] of Object.entries({
+  'ruby-beanie': '#9d0f2c',
+  'onyx-beanie': '#232127',
+  'petal-beanie': '#ff9ea9',
+  'nova-beanie': '#14234b',
+})) {
+  head();
+  const rib = await yarn(colour);
+  for (const cuff of [false, true]) {
+    const radius = profile(
+      cuff
+        ? [
+            [20, 10],
+            [21, 11],
+            [26, 11.3],
+            [27, 10.6],
+          ]
+        : [
+            [21, 10],
+            [29, 10],
+            [35, 8.5],
+            [38, 5.5],
+            [39, 0.1],
+          ],
+    );
+    ring(
+      rib,
+      cuff ? 20 : 21,
+      cuff ? 27 : 39,
+      (t, y) => {
+        const r = radius(y)[0] * (1 + 0.026 * cos(36 * t));
+        return [sin(t) * r, y + 2 * cos(t) * Math.min(1, (39 - y) / 6), cos(t) * r * 1.16 + 0.6];
+      },
+      144,
+      24,
+      repeat(6, cuff ? 0.9 : 2.5),
+    );
+  }
+  if (id === 'petal-beanie') {
+    for (const t of [-0.66, 0, 0.66]) {
+      const x = 11.6 * sin(t),
+        y = 23.5 + 2 * cos(t),
+        z = 13.4 * cos(t) + 0.6;
+      for (let i = 0; i < 6; i++) {
+        const a = (tau * i) / 6,
+          offset = 1.28 * sin(a);
+        oval(
+          cream,
+          [x + cos(t) * offset, y + 1.28 * cos(a), z - sin(t) * offset],
+          [0.72, 1.1, 0.64],
+          -a,
+          t,
+        );
+      }
+      oval('#efa914', [x + 0.55 * sin(t), y, z + 0.55 * cos(t)], [0.81, 0.81, 0.6], 0, t);
+    }
+  }
+  if (id === 'nova-beanie') {
+    const sky = '#91bdec',
+      star = await yarn(sky);
+    const patch = (t, r) => {
+      const a = -0.51 + (sin(t) * r) / 11.7;
+      return [11.8 * sin(a), 23.5 + cos(t) * r + 2 * cos(a), 13.6 * cos(a) + 0.6];
+    };
+    const outline = around((t) => patch(t, Math.cos(t * 5) > 0 ? 3.1 : 1.55), 10);
+    surface(
+      star,
+      10,
+      8,
+      (u, v) => patch(tau * u, 0.01 + v * (cos(5 * tau * u) > 0 ? 3.09 : 1.54)),
+      true,
+    );
+    cord(sky, outline, 0.34, true);
+    oval(sky, [0, 41.6, 0.6], [3.9, 3.8, 3.9]);
+    // Short tufts distributed around the crown using the golden angle.
+    for (let i = 0; i < 220; i++) {
+      const h = 1 - (2 * i) / 220,
+        a = i * 2.399963,
+        r = Math.sqrt(1 - h * h);
+      oval(
+        i % 3 === 0 ? '#aed0ef' : sky,
+        [3.7 * r * sin(a), 41.6 + 3.7 * h, 0.6 + 3.7 * r * cos(a)],
+        [0.58, 0.79, 0.58],
+        i,
+        0,
+        8,
+      );
+    }
+  }
+  await save(id);
 }
-await save('ruby-beanie');
+
 head();
 const lemon = '#ffd353',
   sun = await stripes([lemon, cream], 50);

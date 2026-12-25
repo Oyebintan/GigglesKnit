@@ -1,4 +1,5 @@
 ---
+import CustomRequest from '../components/CustomRequest.astro';
 import { local } from '../path';
 import Layout from '../layouts/Layout.astro';
 import Products from '../components/Products.astro';
@@ -164,6 +165,7 @@ const brandNotes = [
     </div>
     <Products heading="h3" items={morePieces} withTemplate={false} />
   </section>
+  <div class="wrap"><CustomRequest /></div>
   <section class="moving-pieces" aria-label="About GiggleKnit">
     <div class="moving-window">
       <div class="moving-track">

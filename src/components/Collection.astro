@@ -1,4 +1,5 @@
 ---
+import CustomRequest from './CustomRequest.astro';
 import { local } from '../path';
 import { categories, collections, selection, products, type Collection } from '../catalog';
 import Layout from '../layouts/Layout.astro';
@@ -83,6 +84,7 @@ const schema = [
     </p>
     <Products items={visibleItems} eager />
   </section>
+  <div class="wrap"><CustomRequest /></div>
 </Layout>
 <script>
   const sort = document.querySelector<HTMLSelectElement>('#sort')!;

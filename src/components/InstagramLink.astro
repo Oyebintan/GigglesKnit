@@ -2,16 +2,17 @@
 import { instagram, instagramHandle } from '../catalog';
 interface Props {
   compact?: boolean;
+  dm?: boolean;
 }
-const { compact = false } = Astro.props;
+const { compact = false, dm = false } = Astro.props;
 ---
 
 <a
   class="row"
-  href={instagram}
+  href={dm ? 'https://ig.me/m/' + instagramHandle : instagram}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label={'Instagram @' + instagramHandle}
+  aria-label={dm ? 'DM us on Instagram @' + instagramHandle : 'Instagram @' + instagramHandle}
 >
   <svg
     aria-hidden="true"
@@ -26,5 +27,5 @@ const { compact = false } = Astro.props;
     <circle cx="12" cy="12" r="4" />
     <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
   </svg>
-  {compact ? 'Instagram' : '@' + instagramHandle}
+  {dm ? 'DM us on Instagram' : compact ? 'Instagram' : '@' + instagramHandle}
 </a>
