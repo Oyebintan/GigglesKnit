@@ -1,4 +1,6 @@
 // Rebuild the illustrative models with node scripts/models/designs.mjs
+import sharp from 'sharp';
+import { ife } from './ife.mjs';
 import {
   tau,
   surface,
@@ -98,7 +100,17 @@ for (const [id, colour] of Object.entries({
   'nova-beanie': '#14234b',
 })) {
   head();
-  const rib = await yarn(colour);
+  const rib = await yarn(
+    colour,
+    216,
+    168,
+    Array.from(
+      { length: 6 },
+      (_, i) => `<rect x="${36 * i + 10}" width="15" height="168" fill="black" opacity=".35"/>`,
+    ).join(''),
+    12,
+    12,
+  );
   for (const cuff of [false, true]) {
     const radius = profile(
       cuff
@@ -219,60 +231,24 @@ cord(
 );
 await save('sunny-bucket-hat');
 
-const plum = '#852449',
-  lilac = '#a978bd',
-  moss = '#7c8246',
+const moss = '#777643',
   rust = '#ce572a',
   navy = '#182343';
-async function shirtFabric(id) {
-  if (id === 'dune-shirt') {
-    const colors = [cream, '#d98541', cocoa, '#844121', cream, '#ba6529', cream, cream];
-    return yarn(
-      cream,
-      160,
-      160,
-      colors.map((c, i) => `<rect x="${i * 20}" width="20" height="160" fill="${c}"/>`).join(''),
-    );
-  }
-  if (id === 'moss-camp-shirt')
-    return yarn(
-      cream,
-      240,
-      240,
-      `<path fill="${moss}" d="M0 0h120v120H0zM120 120h120v120H120z"/>`,
-      18,
-      18,
-    );
-  if (id === 'indigo-vest')
-    return yarn(
-      navy,
-      320,
-      432,
-      `<path fill="${rust}" d="M80 0l80 108-80 108L0 108z M80 216l80 108-80 108L0 324z"/>
-  <path fill="${cream}" d="M240 0l80 108-80 108-80-108z M240 216l80 108-80 108-80-108z"/>
-  <path d="M0 0L320 432M0 432L320 0M160 0L320 216L160 432L0 216Z" stroke="${cream}" stroke-dasharray="7 4" stroke-width="4" fill="none"/>`,
-      32,
-      42,
-    );
-  let patches = '';
-  for (const x of [100, 300])
-    for (const y of [100, 300]) {
-      patches += `<rect x="${x - 92}" y="${y - 92}" width="184" height="184" rx="20" fill="${x === y ? plum : lilac}"/>`;
-      for (let i = 0; i < 8; i++)
-        patches += `<ellipse cx="${x}" cy="${y - 49}" rx="19" ry="32" transform="rotate(${45 * i} ${x} ${y})" fill="${cream}"/>`;
-      patches += `<circle cx="${x}" cy="${y}" r="30" fill="${x === y ? lilac : plum}"/><circle cx="${x}" cy="${y}" r="13" fill="#ffc952"/>`;
-    }
-  return yarn(cream, 400, 400, patches, 30, 30);
-}
+// The texture coordinates below sample straight sections of the actual
+// colourwork, away from the placket and buttons. Mirror at the repeat edges.
+const foldUV = (x) => Math.abs(x - 2 * Math.round(x / 2));
+const portrait = (x, y) => [x / 555, y / 692];
 for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-vest']) {
-  const knit = await shirtFabric(id),
+  const knit = await sharp('public/images/' + id + '.webp')
+      .jpeg({ quality: 98, chromaSubsampling: '4:4:4' })
+      .toBuffer(),
     vest = id === 'indigo-vest',
     bloom = id === 'bloom-cardigan',
     check = id === 'moss-camp-shirt';
   const trim = vest ? navy : check ? moss : cream;
   const edging = await yarn(trim);
   const hem = bloom ? 30 : vest ? 11 : 7;
-  mannequin(hem + 4, bloom ? 5 : hem - 14);
+  mannequin(bloom ? 10 : vest ? 6 : hem + 4, bloom ? 2 : hem - 10);
   const cut = profile([
     [6, 25, 16],
     [32, 22, 14],
@@ -290,7 +266,11 @@ for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-ves
   }
   const collar = (t) => 75 - (vest ? 18 : 10) * max(0, 1 - abs(t) / 0.94);
 
-  const across = bloom ? 5 : check || vest ? 6 : 8;
+  function swatch(u, v) {
+    if (bloom) return portrait(185 + 99 * foldUV(u), 185 + 213 * foldUV(v));
+    if (check) return portrait(175 + 76 * foldUV(u), 326 + 108 * foldUV(v));
+    return portrait(316 + 35 * foldUV(u), 300 + 165 * foldUV(v));
+  }
   // Leave a curved opening at each side of the vest.
   const armhole = (y) => 0.61 * Math.sqrt(max(0, 1 - ((y - 59) / 11.5) ** 2));
   for (const side of [0, 1]) {
@@ -302,8 +282,8 @@ for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-ves
     };
     surface(
       knit,
-      56,
-      60,
+      96,
+      72,
       (u, v) => {
         const { angle, y } = panel(u, v);
         return shirt(angle, y);
@@ -311,10 +291,20 @@ for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-ves
       false,
       (u, v) => {
         const { angle, y } = panel(u, v);
-        return [
-          (angle / tau + 0.5) * across,
-          0.5 - (y - hem) / (bloom ? 21 : check ? 24 : vest ? 39 : 17),
-        ];
+        const offset = angle / PI - side;
+        if (vest) {
+          const x = 282 + (158 * Math.asin(sin(1.62 * PI * offset))) / (PI / 2);
+          const py = 618 - (y - hem) * 7.7;
+          return portrait(x, py < 240 ? 179 + 61 * foldUV((py - 179) / 61) : py);
+        }
+        if (bloom) {
+          const x = offset * 6;
+          const red = Math.floor(x) % 2 !== 0;
+
+          return portrait((red ? 185 : 310) + foldUV(x) * 93, 185 + 210 * foldUV((y - hem) / 21 + 0.5));
+        }
+        if (check) return swatch(1.5 + offset * 8, 1.34 + (y - hem) / 12);
+        return swatch(1 + offset * 14, (y - hem) / 22);
       },
     );
   }
@@ -336,11 +326,14 @@ for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-ves
           cos(t) * r * scale,
         ];
       };
-      ring(knit, sleeveEnd, 70, sleeve, 48, 36, repeat(bloom ? 3 : check ? 2.5 : 4, bloom ? 2.5 : 1));
+      ring(knit, sleeveEnd, 70, sleeve, 64, 48, (u, v) => {
+        if (bloom) return portrait(185 + 94 * foldUV(4 * u + 0.5), 185 + 210 * foldUV(v * 2.6 + 0.45));
+        return check ? swatch(u * 6, v * 2.3) : swatch(u * 12, v * 1.4);
+      });
       ring(
         edging,
         sleeveEnd - 1,
-        sleeveEnd + (bloom ? 5 : 1),
+        sleeveEnd + (bloom ? 1.5 : 1),
         (t, y) => {
           const [x, h, z] = sleeve(t, y);
           return [x + 0.5 * sin(t), h, z + 0.5 * cos(t)];
@@ -363,25 +356,32 @@ for (const id of ['dune-shirt', 'moss-camp-shirt', 'bloom-cardigan', 'indigo-ves
     );
     for (let y = hem + 6; y < 65; y += bloom ? 10 : 12) {
       const z = shirt(0, y)[2] + 1.2;
-      oval(bloom ? gold : check ? cream : cocoa, [0, y, z], [1.32, 1.32, 0.52]);
+      oval(bloom || check ? cream : cocoa, [0, y, z], [1.32, 1.32, 0.52]);
       for (const s of sides) oval(wood, [s * 0.33, y, z + 0.5], [0.14, 0.14, 0.09]);
     }
     for (const s of sides) {
       surface(
-        edging,
+        bloom ? knit : edging,
         36,
         10,
         (u, v) => {
-          const t = s * (0.075 + u * (PI - 0.075) + v * 0.48 * (1 - u) ** 5);
-          const edge = 65 - 4 * Math.exp(-(((u - 0.095) / 0.085) ** 2)) + 4 * sin((u * PI) / 2);
-          const y = collar(t) * (1 - v) + edge * v;
+          const t = s * (0.015 + u * (PI - 0.015) + v * 0.24 * (1 - u) ** 5);
+          const edge = 67 - 6 * Math.max(0, 1 - abs(u - 0.095) / 0.095) + 3 * sin((u * PI) / 2);
+          const y = (collar(t) + 3 * Math.sin(PI * u) ** 0.4) * (1 - v) + edge * v;
           return shirt(t, y, 1.1 + v);
         },
         false,
-        repeat(5, 1),
+        bloom ? (u, v) => portrait(192 + 85 * foldUV(u * 5), 299 + 91 * v) : repeat(5, 1),
       );
     }
   } else {
+    for (const [i, colour] of [rust, cream].entries())
+      cord(
+        colour,
+        around((t) => shirt(t, hem + 4 + i * 1.1, 0.7)),
+        0.6,
+        true,
+      );
     ring(edging, hem - 0.2, hem + 4, (t, y) => shirt(t, y, 0.5), 64, 6, repeat(12, 0.55));
     for (const [i, color] of [navy, rust, cream, navy].entries()) {
       cord(
@@ -580,53 +580,34 @@ for (const id of ['cocoa-halter', 'daisy-set', 'cherry-bikini', 'shell-bikini'])
   await save(id);
 }
 
-for (const maxi of [false, true]) {
-  const hem = maxi ? -57 : 1,
+await ife();
+{
+  const hem = 1,
     coral = '#fb4965',
     colors = [coral, '#ff9597', '#ff9326', '#ffe664'];
   let design = '';
-  if (maxi) {
-    for (let i = -1; i < 4; i++) {
-      design += `<path d="M${i * 240} 0 q150 150 0 300 t0 300" fill="none" stroke="#fff9dd" stroke-width="44"/>
-      <path d="M${i * 240 + 50} 0 q150 150 0 300 t0 300" fill="none" stroke="#b28b64" stroke-width="24" stroke-dasharray="6 9"/>`;
-    }
-    for (const x of [120, 360])
-      for (const y of [150, 450]) {
-        const cx = x + (y === 150 ? -38 : 38);
-        for (let i = 0; i < 12; i++)
-          design += `<ellipse cx="${cx}" cy="${y - 46}" rx="9" ry="35" transform="rotate(${i * 30} ${cx} ${y})" fill="#bd986f" stroke="#fff9dd" stroke-width="6"/>`;
-      }
-  } else {
-    for (let i = -1; i < 5; i++)
-      design += `<path d="M0 ${i * 60} q20 -22 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 v90 H0Z" fill="${colors[(i + 4) % 4]}"/>`;
-  }
-  const fabric = await yarn(
-    maxi ? '#e4c8a6' : coral,
-    maxi ? 480 : 240,
-    maxi ? 600 : 240,
-    design,
-    maxi ? 58 : 24,
-    maxi ? 58 : 24,
-  );
-  mannequin(1, maxi ? -59 : -10);
+  for (let i = -1; i < 5; i++)
+    design += `<path d="M0 ${i * 60} q20 -22 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 v90 H0Z" fill="${colors[(i + 4) % 4]}"/>`;
+  const fabric = await yarn(coral, 240, 240, design, 24, 24);
+  mannequin(1);
   function dress(t, y) {
-    const wave = (maxi ? 0.7 : 1) * cos(20 * t) * max(0, 1 - (y - hem) / 4);
+    const wave = cos(20 * t) * max(0, 1 - (y - hem) / 4);
     if (y < 10) {
       const [x, , z] = body(t, 10, 1.35);
-      const fold = (10 - y) * (maxi ? 0.068 : 0.22) * (1 + 0.32 * cos(t * 12));
+      const fold = (10 - y) * 0.22 * (1 + 0.32 * cos(t * 12));
       return [x + fold * sin(t), y + wave, z + fold * cos(t)];
     }
     return body(t, y + wave, 1.35);
   }
-  ring(fabric, hem, 63, dress, 96, 86, repeat(maxi ? 2 : 6, maxi ? 2 : 3));
+  ring(fabric, hem, 63, dress, 96, 86, repeat(6, 3));
   cord(
-    maxi ? cream : coral,
+    coral,
     around((t) => dress(t, hem), 120),
     0.62,
     true,
   );
   cord(
-    maxi ? cream : coral,
+    coral,
     around((t) => dress(t, 63)),
     0.65,
     true,
@@ -638,7 +619,7 @@ for (const maxi of [false, true]) {
       36,
       (u, v) => {
         const a = v * PI;
-        const x = (maxi ? 10 : 12) + (u - 0.5) * 5;
+        const x = 12 + (u - 0.5) * 5;
         const y = 62.6 + (11.6 - 0.23 * (x - 10)) * sin(a);
         const z = profile([
           [0, 0],
@@ -649,8 +630,8 @@ for (const maxi of [false, true]) {
         return [s * x, y, Math.sign(cos(a)) * z * (1 - 0.035 * (x - 10))];
       },
       false,
-      repeat(maxi ? 0.13 : 0.26, maxi ? 0.6 : 1.7),
+      repeat(0.26, 1.7),
     );
   }
-  await save(maxi ? 'ivory-maxi' : 'sorbet-mini');
+  await save('sorbet-mini');
 }

@@ -524,10 +524,19 @@ test(
     await panel.locator('[data-angle="0"]:enabled').waitFor({ timeout: 30000 });
     const model = panel.locator('model-viewer');
     assert.equal(await model.evaluate((m) => m.ar && m.cameraControls), true);
-    assert.equal(await model.evaluate((m) => m.src), base + '/models/' + previewItem.id + '.glb');
+    assert.equal(
+      await model.evaluate((m) => new URL(m.src, location.href).pathname),
+      base + '/models/' + previewItem.id + '.glb',
+    );
     assert.equal(
       await panel.locator('.request').getAttribute('href'),
       await p.locator('.angle-request').getAttribute('href'),
+    );
+    await panel.locator('.compare').click();
+    assert(await panel.locator('.original img').isVisible());
+    assert.equal(
+      await panel.locator('.original img').getAttribute('src'),
+      await p.locator('.art img').evaluate((img) => img.src),
     );
     for (const angle of [90, 180, 270, 0]) {
       await panel.locator('[data-angle="' + angle + '"]').click();
@@ -610,6 +619,6 @@ test('custom orders link to the shop inboxes on mobile', async () => {
   const request = new URL(await links.last().getAttribute('href'));
   assert.equal(request.origin + request.pathname, 'https://wa.me/2347017669954');
   assert.match(request.searchParams.get('text'), /custom design/);
-  assert(await p.locator('#custom-order').evaluate(d => d.scrollWidth <= d.clientWidth));
+  assert(await p.locator('#custom-order').evaluate((d) => d.scrollWidth <= d.clientWidth));
   await p.close();
 });

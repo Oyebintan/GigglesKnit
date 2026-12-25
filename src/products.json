@@ -112,5 +112,35 @@
     "fit": "women",
     "color": "Ocean blue & cream",
     "description": "A crochet bikini with raised shell motifs, scalloped blue trim and adjustable side ties. The set includes a matching top and bottoms."
+  },
+  {
+    "id": "onyx-beanie",
+    "name": "Onyx Ribbed Beanie",
+    "price": 7500,
+    "category": "hats",
+    "fit": "unisex",
+    "fresh": true,
+    "color": "Jet black",
+    "description": "A plain black knit beanie with fine vertical ribs and a wide folded cuff. Wear the cuff high or pull it down over your ears."
+  },
+  {
+    "id": "petal-beanie",
+    "name": "Petal Daisy Beanie",
+    "price": 12500,
+    "category": "hats",
+    "fit": "unisex",
+    "fresh": true,
+    "color": "Rose pink, ivory & gold",
+    "description": "Three raised crochet daisies with golden centres sit across the folded cuff of this rose pink ribbed beanie."
+  },
+  {
+    "id": "nova-beanie",
+    "name": "Nova Star Beanie",
+    "price": 15000,
+    "category": "hats",
+    "fit": "unisex",
+    "fresh": true,
+    "color": "Midnight navy & sky blue",
+    "description": "A single sky blue crochet star sits off-centre on a navy ribbed cuff. A matching yarn pom-pom tops the crown."
   }
 ]

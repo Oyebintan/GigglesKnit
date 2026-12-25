@@ -1,11 +1,16 @@
 ---
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { Box, X } from '@lucide/astro';
 import { local } from '../path';
 
 // Only match the original photo. Replaced photos and new designs need their own model.
 const models = readdirSync('public/models').filter((file) => file.endsWith('.glb'));
-const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), local('/models/' + file)]));
+const sources = Object.fromEntries(
+  models.map((file) => [
+    file.slice(0, -4),
+    local('/models/' + file) + '?v=' + statSync('public/models/' + file).size,
+  ]),
+);
 ---
 
 <button
@@ -24,9 +29,19 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
       <X />
     </button>
   </div>
-  <div class="stage">
-    <div class="model"></div>
-    <div class="model-notice" role="status"></div>
+  <div class="comparison">
+    <div class="original">
+      <img alt="" />
+      <span>Product photo</span>
+    </div>
+    <div class="stage">
+      <div class="model"></div>
+      <div class="model-notice" role="status"></div>
+      <span>3D preview</span>
+    </div>
+    <button class="compare" type="button" aria-pressed="false">
+      Show photo
+    </button>
   </div>
   <div class="options">
     <div class="views" role="group" aria-label="Mannequin angle">
@@ -54,6 +69,13 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
   const controls = dialog.querySelectorAll<HTMLButtonElement>('[data-angle]');
   const photo = document.querySelector<HTMLImageElement>('.art img')!;
   const detail = document.querySelector<HTMLElement>('.detail')!;
+  const original = dialog.querySelector<HTMLImageElement>('.original img')!;
+  const compare = dialog.querySelector<HTMLButtonElement>('.compare')!;
+  function showPhoto(visible: boolean) {
+    compare.setAttribute('aria-pressed', String(visible));
+    compare.textContent = visible ? 'Show 3D' : 'Show photo';
+  }
+  compare.onclick = () => showPhoto(compare.getAttribute('aria-pressed') !== 'true');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let source: string | undefined;
   let viewer: ModelViewerElement | undefined;
@@ -80,6 +102,7 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
   for (const button of controls) {
     button.onclick = () => {
       if (!viewer) return;
+      showPhoto(false);
       viewer.cameraOrbit = button.dataset.angle + 'deg 86deg 100%';
       if (reduced.matches) viewer.jumpCameraToGoal();
     };
@@ -99,6 +122,9 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
   });
   open.onclick = async () => {
     if (!source) return;
+    original.src = photo.src;
+    original.alt = photo.alt;
+    showPhoto(false);
     dialog.showModal();
     dialog.scrollTop = 0;
     status.textContent = 'Loading 3D preview…';
@@ -120,6 +146,7 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
       model.disablePan = true;
       model.interactionPrompt = 'none';
       model.shadowIntensity = 0.8;
+      model.exposure = source.includes('/ivory-maxi.glb') ? 0.91 : 1;
       model.ar = true;
       const ar = document.createElement('button');
       ar.slot = 'ar-button';
@@ -200,7 +227,6 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
   .model :global(model-viewer) {
     --progress-bar-height: 0px;
     width: 100%;
-    height: clamp(230px, calc(93dvh - 270px), 600px);
   }
   .model :global([slot='ar-button']) {
     background: var(--berry);
@@ -265,5 +291,79 @@ const sources = Object.fromEntries(models.map((file) => [file.slice(0, -4), loca
     text-decoration: underline;
     text-underline-offset: 3px;
     font-weight: 600;
+  }
+  .comparison {
+    position: relative;
+    --preview-height: clamp(240px, calc(93dvh - 248px), 660px);
+  }
+  .original {
+    position: relative;
+    background: var(--soft);
+  }
+  .original img,
+  .model,
+  .model :global(model-viewer) {
+    width: 100%;
+    height: var(--preview-height);
+    object-fit: contain;
+  }
+  .comparison span,
+  .compare {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    background: var(--paper);
+    border-radius: 20px;
+    box-shadow: 0 1px 6px #2910141a;
+  }
+  .comparison span {
+    pointer-events: none;
+  }
+  .compare {
+    min-height: 42px;
+    color: var(--wine);
+  }
+  @media (max-width: 799px) {
+    .comparison span,
+    .original {
+      display: none;
+    }
+    .comparison:has([aria-pressed='true']) .original {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .compare {
+      z-index: 2;
+    }
+  }
+  @media (min-width: 800px) {
+    #design-viewer {
+      width: min(94vw, calc(151dvh - 300px), 1060px);
+      min-width: 680px;
+    }
+    .comparison {
+      --preview-height: clamp(260px, calc(96dvh - 216px), 670px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .compare {
+      display: none;
+    }
+    .views {
+      max-width: 510px;
+      margin: auto;
+    }
+    .options {
+      padding: 12px 16px;
+    }
+    .hint {
+      margin: 6px 0 2px;
+    }
   }
 </style>
