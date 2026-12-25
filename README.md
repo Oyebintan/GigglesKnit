@@ -32,7 +32,7 @@ There is no payment processor, stock reservation or order database. The chat is 
 
 Open **3D & AR** on a product photo to rotate the mannequin or jump to either side or the back. **View in your space** appears on compatible devices over HTTPS. The models are illustrations based on the front photos. Unseen details and dimensions are estimates. Shoppers can request actual photos through the existing WhatsApp link.
 
-The viewer and model load only on request. Each original photo in `public/images` has a matching `.glb` in `public/models` with the same filename stem. New or replaced photos without a matching model keep the standard photo and zoom controls. To regenerate the bundled models from the geometry and stitch patterns in `scripts/models`, run `node scripts/models/designs.mjs`.
+The viewer and model load only on request. Each original photo in `public/images` has a matching `.glb` in `public/models` with the same filename stem. New or replaced photos without a matching model keep the standard photo and zoom controls. Each model maps its original front photo onto a product-specific mesh. Side and back panels use sections of the same knit. To update a model, fit its outlines and texture coordinates to the new photo in `scripts/models`, run `node scripts/models/designs.mjs` and check all four angles before publishing.
 
 ## Edit the shop
 

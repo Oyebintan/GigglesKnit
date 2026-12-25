@@ -11,7 +11,6 @@ import {
   Box3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import sharp from 'sharp';
 const parts = new Map();
 export const tau = 2 * Math.PI;
 
@@ -108,26 +107,6 @@ export function cord(mat, points, r = 0.4, closed = false) {
   );
   add(new TubeGeometry(path, Math.max(12, points.length * 2), r, 8, closed), mat);
 }
-export const around = (fn, n = 40) => Array.from({ length: n }, (_, i) => fn((i * tau) / n));
-// Use a seamless yarn tile over the colourwork. Each loop has a valley and two raised strands.
-export async function yarn(base, width = 160, height = 160, motif = '', stitches = 12, rows = 12) {
-  const svg = (body) =>
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${body}</svg>`,
-    );
-  const tile =
-    svg(`<defs><pattern id="loops" width="${width / stitches}" height="${height / rows}" patternUnits="userSpaceOnUse" viewBox="0 0 20 20" preserveAspectRatio="none">
-  <rect width="20" height="20" fill="#896e63"/>
-  <path d="M-3 -3Q0 11 10 17Q20 11 23 -3" stroke="#d2bfad" fill="none" stroke-width="8"/>
-  <path d="M1 -2Q4 10 10 14Q17 9 19 -2" stroke="#fffaf4" fill="none" stroke-width="4"/>
-  <path d="M9 1L10 10" stroke="#69544b" stroke-width="1.5"/>
-  </pattern></defs><rect width="100%" height="100%" fill="url(#loops)"/>`);
-  return sharp(svg(`<rect width="100%" height="100%" fill="${base}"/>` + motif))
-    .composite([{ input: tile, blend: 'multiply' }])
-    .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
-    .toBuffer();
-}
-
 export async function save(id) {
   const doc = new Document(),
     buffer = doc.createBuffer(),
@@ -142,7 +121,7 @@ export async function save(id) {
       const texture = doc.createTexture().setImage(mat).setMimeType('image/jpeg');
       material.setBaseColorTexture(texture);
     } else material.setBaseColorFactor([...new Color(mat).toArray(), 1]);
-    material.setMetallicFactor(mat === gold ? 0.65 : 0).setRoughnessFactor(mat === gold ? 0.34 : 0.94);
+    material.setMetallicFactor(0).setRoughnessFactor(0.94);
     const prim = doc.createPrimitive().setMaterial(material);
     const accessor = (a, type) => doc.createAccessor().setType(type).setArray(a.array).setBuffer(buffer);
     for (const [key, attr] of [
@@ -164,6 +143,4 @@ export async function save(id) {
   await new NodeIO().write('public/models/' + id + '.glb', doc);
   parts.clear();
 }
-export const gold = '#bd8749',
-  linen = '#dcc3ac',
-  wood = '#5b3628';
+export const wood = '#5b3628';

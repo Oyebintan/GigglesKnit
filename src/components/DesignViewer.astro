@@ -103,7 +103,7 @@ const sources = Object.fromEntries(
     button.onclick = () => {
       if (!viewer) return;
       showPhoto(false);
-      viewer.cameraOrbit = button.dataset.angle + 'deg 86deg 100%';
+      viewer.cameraOrbit = button.dataset.angle + 'deg 90deg 100%';
       if (reduced.matches) viewer.jumpCameraToGoal();
     };
   }
@@ -140,13 +140,14 @@ const sources = Object.fromEntries(
       customElements.upgrade(model);
       model.alt = dialog.querySelector('#model-title')!.textContent + ' on a mannequin';
       model.cameraControls = true;
-      model.cameraOrbit = '0deg 86deg 100%';
+      model.cameraOrbit = '0deg 90deg 100%';
       model.minCameraOrbit = 'auto 30deg auto';
       model.maxCameraOrbit = 'auto 140deg auto';
       model.disablePan = true;
       model.interactionPrompt = 'none';
       model.shadowIntensity = 0.8;
-      model.exposure = source.includes('/ivory-maxi.glb') ? 0.91 : 1;
+      model.exposure = 0.91;
+      model.fieldOfView = '16deg';
       model.ar = true;
       const ar = document.createElement('button');
       ar.slot = 'ar-button';
