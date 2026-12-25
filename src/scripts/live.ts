@@ -74,6 +74,9 @@ function showDetail(p?: Product) {
   get<HTMLAnchorElement>('.ask').href = whatsapp(
     'Hi GiggleKnit! I have a question about the ' + p.name + ' in ' + p.color + '.',
   );
+  get<HTMLAnchorElement>('.angle-request').href = whatsapp(
+    'Hi GiggleKnit! Could you share back and side photos of the ' + p.name + ' before I order?',
+  );
   get('#purchase').dataset.product = p.id;
   get('#purchase .save').dataset.save = p.id;
   updateSizes(get('#purchase .sizes'), p.sizes, true);

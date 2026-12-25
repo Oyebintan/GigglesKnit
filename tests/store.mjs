@@ -138,6 +138,9 @@ test(
     );
     if (daisy.id === 'daisy-set') await p.locator('.hotspot').first().click();
     else await p.goto(base + '/products/' + daisy.id + '/');
+    assert(
+      decodeURIComponent(await p.locator('.angle-request').getAttribute('href')).includes(daisy.name),
+    );
     await p.locator('#purchase button[type=submit]').click();
     assert.equal(await p.locator('#bag').isVisible(), false);
     await p.locator('input[value=M]').check();
@@ -146,6 +149,9 @@ test(
     assert.equal(await p.locator('#amount').textContent(), money(daisy.price * 2));
     await p.keyboard.press('Escape');
     await p.goto(base + '/products/' + ruby.id + '/');
+    assert(
+      decodeURIComponent(await p.locator('.angle-request').getAttribute('href')).includes(ruby.name),
+    );
     await p.locator('#purchase').getByText('Add to bag').click();
     await p.reload();
     await p.locator('[data-open=bag]').click();

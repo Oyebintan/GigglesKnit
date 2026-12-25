@@ -4,7 +4,16 @@ import Layout from '../../layouts/Layout.astro';
 import SizePicker from '../../components/SizePicker.astro';
 import Products from '../../components/Products.astro';
 import { products, collections, money, whatsapp } from '../../catalog';
-import { Heart, ShoppingBag, ChevronDown, ChevronRight, MessageCircle, ZoomIn, X } from '@lucide/astro';
+import {
+  Heart,
+  ShoppingBag,
+  ChevronDown,
+  ChevronRight,
+  MessageCircle,
+  ZoomIn,
+  X,
+  ArrowRight,
+} from '@lucide/astro';
 export const getStaticPaths = () => [
   ...products.map((product) => ({ params: { id: product.id }, props: { product } })),
   { params: { id: 'view' }, props: { product: products[0] } },
@@ -57,6 +66,9 @@ const related = products
 const ask = whatsapp(
   'Hi GiggleKnit! I have a question about the ' + p.name + ' in ' + p.color.toLowerCase() + '.',
 );
+const askAngles = whatsapp(
+  'Hi GiggleKnit! Could you share back and side photos of the ' + p.name + ' before I order?',
+);
 ---
 
 <Layout
@@ -94,6 +106,9 @@ const ask = whatsapp(
           />
           <ZoomIn />
         </button>
+        <a class="angle-request" href={askAngles}>
+          Want to see the back? Ask for more photos <ArrowRight size={16} />
+        </a>
       </div>
       <div class="info">
         <div class="eyebrow">{p.fit === 'women' ? 'Women' : 'Unisex'} · Made to order</div>
@@ -195,6 +210,17 @@ const ask = whatsapp(
     border-radius: 22px;
     width: 100%;
     height: auto;
+  }
+  .angle-request {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 13px;
+    color: var(--wine);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .art :global(svg),
   #zoom button {
