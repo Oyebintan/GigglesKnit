@@ -1764,8 +1764,8 @@ header .actions svg {
   box-shadow: none;
 }
 .quick-add {
-  background: #efd6de;
-  border-color: #d6a9b8;
+  background: linear-gradient(100deg, #fff2e9, #ffe9ed 48%, #fff0de);
+  border-color: #d8a8b5;
   color: #76203e;
 }
 .quick-add:hover {
