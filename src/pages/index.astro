@@ -104,6 +104,9 @@ const brandNotes = [
             How to order
           </a>
         </div>
+        <p class="hero-reassurance">
+          Made to order in Lagos <span aria-hidden="true">·</span> Nationwide delivery
+        </p>
       </div>
     </div>
   </section>
@@ -182,32 +185,6 @@ const brandNotes = [
       </div>
     </div>
   </section>
-  <section class="wrap customer-notes" aria-labelledby="reviews-title">
-    <div class="between heading">
-      <div>
-        <p class="eyebrow">A little love from you</p>
-        <h2 id="reviews-title">Words from our customers</h2>
-      </div>
-      <div class="review-heading-note">Made by hand, worn with joy.</div>
-    </div>
-    <div class="review-grid">
-      {reviews.map((review, index) => (
-        <blockquote>
-          <div class="review-top">
-            <span>Customer note</span>
-            <span>0{index + 1} / 04</span>
-          </div>
-          <span class="quote-mark" aria-hidden="true">
-            “
-          </span>
-          <p>{review.quote}</p>
-          <cite>
-            <span aria-hidden="true">✳</span> {review.name}
-          </cite>
-        </blockquote>
-      ))}
-    </div>
-  </section>
   <section class="wrap home-steps" aria-labelledby="steps-title">
     <div class="steps-heading">
       <div>
@@ -243,6 +220,32 @@ const brandNotes = [
       </div>
     </div>
   </section>
+  <section class="wrap customer-notes" aria-labelledby="reviews-title">
+    <div class="between heading">
+      <div>
+        <p class="eyebrow">A little love from you</p>
+        <h2 id="reviews-title">Words from our customers</h2>
+      </div>
+      <div class="review-heading-note">Made by hand, worn with joy.</div>
+    </div>
+    <div class="review-grid">
+      {reviews.map((review, index) => (
+        <blockquote>
+          <div class="review-top">
+            <span>Customer note</span>
+            <span>0{index + 1} / 04</span>
+          </div>
+          <span class="quote-mark" aria-hidden="true">
+            “
+          </span>
+          <p>{review.quote}</p>
+          <cite>
+            <span aria-hidden="true">✳</span> {review.name}
+          </cite>
+        </blockquote>
+      ))}
+    </div>
+  </section>
   <section class="wrap home-story">
     <div class="story-image">
       <img
@@ -269,6 +272,17 @@ const brandNotes = [
   </section>
 </Layout>
 <style>
+  .hero-reassurance {
+    margin-top: 18px;
+    color: #633c47;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .hero-reassurance span {
+    padding-inline: 5px;
+    color: var(--wine);
+  }
   .moving-pieces {
     padding-block: 12px;
     margin-top: clamp(34px, 4vw, 62px);
