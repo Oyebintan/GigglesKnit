@@ -1604,13 +1604,29 @@ footer {
 }
 footer::before {
   inset: 0 0 auto;
-  height: 20px;
-  background: url('../assets/stitch-border.svg') repeat-x 0 0 / 96px 20px;
-  opacity: 0.9;
+  height: 3px;
+  background: #eaa7b8;
+  opacity: 0.7;
 }
-.footer-yarn {
-  margin-bottom: 18px;
-  filter: brightness(0) saturate(100%) invert(77%) sepia(20%) saturate(1017%) hue-rotate(294deg);
+.footer-contact {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  color: #fff8f4;
+  font-size: 17px;
+  font-weight: 700;
+}
+.footer-contact a:hover {
+  color: #ffc1d1;
+}
+.footer-contact svg {
+  color: #f3a0b9;
 }
 .footer-wordmark {
   color: #f5a4bb;

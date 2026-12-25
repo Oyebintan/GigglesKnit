@@ -151,12 +151,17 @@ const support = [
       <div class="wrap">
         <div class="foot-top">
           <div class="foot-intro">
-            <img class="footer-yarn" src={local('/yarn.svg')} width="42" height="42" alt="" />
             <p class="eyebrow">Made with care in Nigeria</p>
             <h2>
               A little joy, <em>stitched in.</em>
             </h2>
             <p>Thoughtful crochet and knitwear, made for the way you like to wear it.</p>
+            <div class="footer-contact">
+              <a href={chat}>
+                <MessageCircle size={20} /> +234 701 766 9954
+              </a>
+              <InstagramLink />
+            </div>
           </div>
           <div class="footcols">
             <div>
@@ -177,7 +182,6 @@ const support = [
                 <a href={local(url)}>{label}</a>
               ))}
               <a href={chat}>WhatsApp us</a>
-              <InstagramLink />
             </div>
           </div>
         </div>
