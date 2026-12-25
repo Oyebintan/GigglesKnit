@@ -149,39 +149,35 @@ const support = [
     </main>
     <footer>
       <div class="wrap">
-        <div class="footcols">
-          <div>
-            <a class="brand" href={local('/')}>
-              <img width="44" height="40" src={local('/yarn.svg')} alt="" />
-              GiggleKnit
-            </a>
-            <p>
-              Handmade crochet and knitwear.
-              <br />
-              Made to order in Nigeria.
-            </p>
-            <a class="row" href={chat} aria-label="WhatsApp +234 701 766 9954">
-              <MessageCircle size={17} /> +234 701 766 9954
-            </a>
-            <InstagramLink />
+        <div class="foot-top">
+          <div class="foot-intro">
+            <p class="eyebrow">Made with care in Nigeria</p>
+            <h2>
+              A little joy, <em>stitched in.</em>
+            </h2>
+            <p>Thoughtful crochet and knitwear, made for the way you like to wear it.</p>
           </div>
-          <div>
-            <h3>Shop</h3>
-            {shopLinks.map(([label, url]) => (
-              <a href={local(url)}>{label}</a>
-            ))}
-          </div>
-          <div>
-            <h3>GiggleKnit</h3>
-            <a href={local('/our-story/')}>Our story</a>
-            <a href={local('/wishlist/')}>Wishlist</a>
-            <a href={local('/help/#contact')}>Contact us</a>
-          </div>
-          <div>
-            <h3>Customer care</h3>
-            {support.map(([label, url]) => (
-              <a href={local(url)}>{label}</a>
-            ))}
+          <div class="footcols">
+            <div>
+              <h3>Explore</h3>
+              {shopLinks.slice(0, 5).map(([label, url]) => (
+                <a href={local(url)}>{label}</a>
+              ))}
+            </div>
+            <div>
+              <h3>Get to know us</h3>
+              <a href={local('/our-story/')}>Our story</a>
+              <a href={local('/wishlist/')}>Wishlist</a>
+              <a href={local('/help/')}>How to order</a>
+            </div>
+            <div>
+              <h3>Here to help</h3>
+              {support.map(([label, url]) => (
+                <a href={local(url)}>{label}</a>
+              ))}
+              <a href={chat}>WhatsApp us</a>
+              <InstagramLink />
+            </div>
           </div>
         </div>
         <details class="design-index">
@@ -192,6 +188,9 @@ const support = [
             ))}
           </nav>
         </details>
+        <a class="footer-wordmark" href={local('/')} aria-label="GiggleKnit home">
+          GiggleKnit<span aria-hidden="true">✳</span>
+        </a>
         <div class="copyright">
           © {new Date().getFullYear()} GiggleKnit <span>Nigeria · NGN (₦)</span>
         </div>
@@ -199,30 +198,68 @@ const support = [
     </footer>
     <dialog id="navigation" aria-labelledby="nav-title">
       <div class="pane">
-        <div class="between">
-          <h2 id="nav-title">Menu</h2>
+        <div class="between menu-header">
+          <div>
+            <p class="eyebrow">Find something lovely</p>
+            <h2 id="nav-title">Explore</h2>
+          </div>
           <button data-close aria-label="Close menu">
             <X />
           </button>
         </div>
-        {[
-          shopLinks[0],
-          ...browse,
-          ...shopLinks.slice(1),
-          story,
-          ['Wishlist', '/wishlist/'],
-          ['Size guide', '/size-guide/'],
-          ['Orders & delivery', '/help/'],
-        ].map(([label, url]) => (
-          <a
-            class="between menurow"
-            aria-current={local(url) === Astro.url.pathname ? 'page' : undefined}
-            href={local(url)}
-          >
-            {label}
-            <ArrowRight size={18} />
+        <a class="menu-feature" href={local('/shop/')}>
+          <div>
+            <span>Made to order in Nigeria</span>
+            <strong>Pieces with personality.</strong>
+            <span class="menu-feature-link">
+              Shop all pieces <ArrowRight size={16} />
+            </span>
+          </div>
+          <img src={local('/images/daisy-set.webp')} alt="" width="555" height="692" loading="lazy" />
+        </a>
+        <div class="menu-section">
+          <p class="menu-label">Discover</p>
+          <div class="menu-primary">
+            {browse.map(([label, url]) => (
+              <a href={local(url)} aria-current={local(url) === Astro.url.pathname ? 'page' : undefined}>
+                {label}
+                <ArrowRight size={18} />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="menu-section">
+          <p class="menu-label">Shop by piece</p>
+          <div class="menu-categories">
+            {shopLinks.slice(1).map(([label, url]) => (
+              <a href={local(url)} aria-current={local(url) === Astro.url.pathname ? 'page' : undefined}>
+                {label}
+                <ArrowRight size={15} />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="menu-section menu-more">
+          <p class="menu-label">The little extras</p>
+          <a href={local('/our-story/')}>
+            Our story <ArrowRight size={16} />
           </a>
-        ))}
+          <a href={local('/help/')}>
+            How to order <ArrowRight size={16} />
+          </a>
+          <a href={local('/size-guide/')}>
+            Size guide <ArrowRight size={16} />
+          </a>
+          <a href={local('/wishlist/')}>
+            Wishlist <ArrowRight size={16} />
+          </a>
+        </div>
+        <div class="menu-contact">
+          <span>Need a hand choosing?</span>
+          <a href={chat}>
+            <MessageCircle size={17} /> Chat with us
+          </a>
+        </div>
       </div>
     </dialog>
     <dialog id="search" aria-labelledby="search-title">
@@ -264,6 +301,14 @@ const support = [
           </button>
         </div>
         <div id="lines"></div>
+        <div id="bag-next" hidden>
+          <p class="eyebrow">What happens next</p>
+          <ol>
+            <li>Send your bag on WhatsApp</li>
+            <li>We confirm fit, timing and delivery</li>
+            <li>You pay once the details feel right</li>
+          </ol>
+        </div>
         <div id="empty-bag" class="empty">
           <ShoppingBag size={40} />
           <h3>Your bag is empty</h3>

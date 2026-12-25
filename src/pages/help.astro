@@ -1,50 +1,261 @@
 ---
+import Layout from '../layouts/Layout.astro';
 import { local } from '../path';
-import Guide from '../components/Guide.astro';
+import { chat } from '../catalog';
+import InstagramLink from '../components/InstagramLink.astro';
+import { ArrowRight, MessageCircle } from '@lucide/astro';
 ---
 
-<Guide
-  title="Orders & delivery"
-  description="Find out how to order from GiggleKnit on WhatsApp, confirm measurements, check delivery costs, request a change and care for handmade knitwear."
+<Layout
+  title="How to order | GiggleKnit"
+  description="How to order made-to-order crochet and knitwear from GiggleKnit, plus answers about fit, delivery and care."
 >
-  <h2>How do I order?</h2>
-  <p>
-    Pick a piece and size, then add it to your bag. Choose “Checkout on WhatsApp” to open a message with
-    the items, sizes and subtotal. Review the details and send the message to{' '}
-    <strong>+234 701 766 9954</strong>.
-  </p>
-  <p>
-    Opening the chat alone doesn’t place an order. We’ll confirm availability, fit, the final price and
-    payment details with you directly. This site doesn’t take payments.
-  </p>
-  <h2>How long will my piece take?</h2>
-  <p>
-    It depends on the design and our current orders. A lace maxi takes longer to make than a ribbed
-    beanie. If you’re shopping for an event, tell us the date before you pay so we can check the timing.
-  </p>
-  <h2>What does delivery cost?</h2>
-  <p>
-    Delivery is separate from the bag subtotal. Send us your town or city and state on WhatsApp so we can
-    check the available options, fees and arrival estimate.
-  </p>
-  <h2>Can I request a different fit?</h2>
-  <p>
-    Select “Custom” on the product page. Check our <a href={local('/size-guide/')}>measurement guide</a>{' '}
-    and send your preferred fit in the chat. We’ll confirm any extra cost before you commit.
-  </p>
-  <h2 id="care">How should I care for my knitwear?</h2>
-  <p>
-    Wash gently by hand in cool water using mild soap. Press the piece between towels without twisting,
-    reshape and dry flat in the shade. Fold it for storage to avoid stretching.
-  </p>
-  <h2 id="returns">Changes, returns & exchanges</h2>
-  <p>
-    Ask us to confirm the return and exchange terms for your design before payment, especially for custom
-    sizes and swimwear. For changes or cancellations, contact us as soon as possible so we can check how
-    far your piece has progressed.
-  </p>
-  <p>
-    If an item arrives damaged or different from your order, send the order details and a photo in the
-    original chat so we can help resolve it.
-  </p>
-</Guide>
+  <div class="wrap help-page">
+    <section class="help-hero">
+      <p class="eyebrow">Simple from first stitch to last</p>
+      <h1>
+        How it <em>works.</em>
+      </h1>
+      <p>
+        Find something you love, tell us how you want it to fit, and we’ll make it for you. Every order
+        starts with a conversation.
+      </p>
+      <a class="cta" href={local('/shop/')}>
+        Explore the collection <ArrowRight size={18} />
+      </a>
+    </section>
+    <section class="how-steps" aria-labelledby="how-steps-title">
+      <div class="section-head">
+        <p class="eyebrow">The easy part</p>
+        <h2 id="how-steps-title">Three steps to yours</h2>
+      </div>
+      <div class="how-grid">
+        <div>
+          <span>01</span>
+          <h3>Choose your piece</h3>
+          <p>Pick a design and size. Select Custom if you’d like us to work from your measurements.</p>
+        </div>
+        <div>
+          <span>02</span>
+          <h3>Send your bag</h3>
+          <p>
+            Open your bag and send the ready-made order message on WhatsApp. Add any notes about colour,
+            fit or your event date.
+          </p>
+        </div>
+        <div>
+          <span>03</span>
+          <h3>Confirm together</h3>
+          <p>
+            We’ll confirm availability, production time, delivery cost and payment details before we
+            start making.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="help-details">
+      <div class="help-aside">
+        <p class="eyebrow">Good to know</p>
+        <h2>The little details.</h2>
+        <p>Have a question about your order? We’re happy to help you work it out.</p>
+        <a href={chat} class="under">
+          <MessageCircle size={17} /> Chat with us
+        </a>
+      </div>
+      <div class="help-faqs">
+        <details>
+          <summary>How long will my piece take?</summary>
+          <p>
+            It depends on the design and our current orders. If you’re shopping for an event, tell us the
+            date before you pay so we can check the timing.
+          </p>
+        </details>
+        <details>
+          <summary>What does delivery cost?</summary>
+          <p>
+            Delivery is separate from the bag subtotal. Send your city and state on WhatsApp and we’ll
+            confirm the available options, fees and arrival estimate.
+          </p>
+        </details>
+        <details>
+          <summary>Can I request a different fit?</summary>
+          <p>
+            Yes. Select Custom on the product page, check our{' '}
+            <a href={local('/size-guide/')}>measurement guide</a>, and send your preferred fit in the
+            chat. We’ll confirm any extra cost before you commit.
+          </p>
+        </details>
+        <details id="care">
+          <summary>How do I care for my knitwear?</summary>
+          <p>
+            Hand wash gently in cool water with mild soap. Press between towels without twisting,
+            reshape, dry flat in the shade and fold for storage.
+          </p>
+        </details>
+        <details id="returns">
+          <summary>What about changes and returns?</summary>
+          <p>
+            Ask us to confirm the terms for your design before payment, especially for custom sizes and
+            swimwear. For changes or cancellations, contact us as soon as possible. If an item arrives
+            damaged or different from your order, send the details and a photo in the original chat.
+          </p>
+        </details>
+      </div>
+    </section>
+    <section id="contact" class="help-contact">
+      <div>
+        <p class="eyebrow">Still wondering?</p>
+        <h2>Let’s talk it through.</h2>
+        <p>Tell us what you have in mind. We’re here to help you find the right piece and fit.</p>
+      </div>
+      <div class="contact-links">
+        <a href={chat} class="cta">
+          <MessageCircle size={18} /> Chat on WhatsApp
+        </a>
+        <InstagramLink />
+      </div>
+    </section>
+  </div>
+</Layout>
+<style>
+  .help-page {
+    padding-block: clamp(28px, 5vw, 80px) 90px;
+  }
+  .help-hero {
+    padding: clamp(42px, 6vw, 92px);
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 90% 10%, #fff1e2, transparent 45%),
+      linear-gradient(130deg, #f8e9e8, #fff6ee);
+  }
+  .help-hero h1 {
+    font-size: clamp(52px, 6.5vw, 106px);
+  }
+  .help-hero > p:not(.eyebrow) {
+    max-width: 580px;
+    margin: 22px 0 28px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .how-steps {
+    padding-block: clamp(65px, 7vw, 110px);
+  }
+  .section-head {
+    margin-bottom: 30px;
+  }
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+  }
+  .how-grid > div {
+    padding: 30px;
+    border-radius: 16px;
+    background: #f7e9e7;
+    border: 1px solid #eedbd7;
+  }
+  .how-grid span {
+    display: block;
+    color: var(--wine);
+    font: 500 38px var(--serif);
+    margin-bottom: 40px;
+  }
+  .how-grid h3 {
+    font: 500 26px var(--serif);
+    margin-bottom: 10px;
+  }
+  .how-grid p,
+  .help-aside > p:not(.eyebrow),
+  .help-contact p:not(.eyebrow) {
+    color: var(--muted);
+  }
+  .help-details {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(36px, 8vw, 130px);
+    padding-block: 55px 80px;
+    border-top: 1px solid var(--line);
+  }
+  .help-aside h2 {
+    margin-bottom: 18px;
+  }
+  .help-aside .under {
+    margin-top: 20px;
+  }
+  .help-faqs details {
+    border-bottom: 1px solid var(--line);
+    padding: 22px 0;
+  }
+  .help-faqs summary {
+    justify-content: space-between;
+    gap: 20px;
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .help-faqs summary::after {
+    content: '+';
+    color: var(--wine);
+    font-size: 24px;
+    font-weight: 400;
+  }
+  .help-faqs details[open] summary::after {
+    content: '−';
+  }
+  .help-faqs p {
+    color: var(--muted);
+    padding-top: 14px;
+  }
+  .help-faqs a {
+    color: var(--wine);
+    text-decoration: underline;
+  }
+  .help-contact {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    align-items: center;
+    border-radius: 18px;
+    padding: clamp(28px, 4vw, 58px);
+    background: #f8e8e4;
+  }
+  .help-contact h2 {
+    margin-bottom: 10px;
+  }
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .contact-links :global(a.row) {
+    color: var(--wine);
+    font-size: 14px;
+  }
+  :global(html[data-theme='dark']) .help-hero,
+  :global(html[data-theme='dark']) .how-grid > div,
+  :global(html[data-theme='dark']) .help-contact {
+    background: var(--soft);
+    border-color: var(--line);
+  }
+  @media (max-width: 760px) {
+    .how-grid,
+    .help-details {
+      grid-template-columns: 1fr;
+    }
+    .how-grid > div {
+      padding: 24px;
+    }
+    .how-grid span {
+      margin-bottom: 20px;
+    }
+    .help-details {
+      gap: 12px;
+    }
+    .help-contact {
+      display: block;
+    }
+    .help-contact .cta {
+      margin-top: 24px;
+    }
+  }
+</style>

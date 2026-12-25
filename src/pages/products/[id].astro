@@ -125,6 +125,10 @@ const ask = whatsapp(
           <MessageCircle size={18} />
           Ask about this piece on WhatsApp
         </a>
+        <p class="order-reassurance">
+          Made for you. We confirm your fit, production time and delivery cost on WhatsApp before you
+          pay.
+        </p>
         <details class="faq">
           <summary>
             Making & delivery <ChevronDown size={19} />
@@ -174,7 +178,7 @@ const ask = whatsapp(
   .split {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 7%;
+    gap: clamp(30px, 5vw, 84px);
     align-items: start;
     margin-bottom: 75px;
   }
@@ -188,7 +192,7 @@ const ask = whatsapp(
     cursor: zoom-in;
   }
   .art img {
-    border-radius: 14px;
+    border-radius: 22px;
     width: 100%;
     height: auto;
   }
@@ -220,17 +224,17 @@ const ask = whatsapp(
   }
   .info {
     max-width: 550px;
-    padding-top: 3%;
+    padding-top: clamp(8px, 2vw, 34px);
   }
   h1 {
-    font-size: clamp(36px, 3.5vw, 58px);
+    font-size: clamp(38px, 3.8vw, 64px);
   }
   h2 {
     margin-bottom: 32px;
   }
   .price {
     font-size: 23px;
-    margin: 17px 0;
+    margin: 14px 0 20px;
     color: var(--wine);
     font-weight: 550;
   }
@@ -260,10 +264,31 @@ const ask = whatsapp(
   }
   .ask {
     font-size: 15px;
-    padding: 20px 0;
+    min-height: 50px;
+    padding: 12px 18px;
+    margin-top: 12px;
     justify-content: center;
-    color: var(--wine);
-    border-bottom: 1px solid var(--line);
+    color: #1f704b;
+    border: 1px solid #85a78d;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .ask:hover {
+    background: #e9f2e8;
+  }
+  .order-reassurance {
+    margin: 17px 0 10px;
+    padding: 17px 19px;
+    border-radius: 12px;
+    background: #f6e6e4;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  :global(html[data-theme='dark']) .order-reassurance {
+    background: var(--soft);
+  }
+  :global(html[data-theme='dark']) .ask:hover {
+    background: var(--soft);
   }
   @media (max-width: 760px) {
     .split > div:first-child {
@@ -288,9 +313,6 @@ const ask = whatsapp(
       font-size: 12px;
       padding: 14px 0;
       gap: 4px;
-    }
-    .info > :is(h1, .price, .colour, form) {
-      order: -1;
     }
     h1 {
       font-size: clamp(29px, 8vw, 36px);

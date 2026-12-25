@@ -162,6 +162,7 @@ function renderBag() {
   el('#amount').textContent = money(sum);
   el('#empty-bag').hidden = !!count;
   el('#total').hidden = !count;
+  el('#bag-next').hidden = !count;
   message.push(
     '',
     'Subtotal: ' + money(sum),

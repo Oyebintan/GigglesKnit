@@ -119,18 +119,52 @@ const groups: [Collection, string][] = [
       )}
     </div>
   </section>
-  <section class="note">
-    <p class="eyebrow">Our story</p>
-    <h2>
-      From our hands <em>to yours.</em>
-    </h2>
-    <p>
-      Every piece starts with a conversation. Tell us how you like your fit, and we’ll take it from
-      there, stitch by stitch.
-    </p>
-    <a class="under" href={local('/our-story/')}>
-      Meet GiggleKnit <ArrowRight size={18} />
-    </a>
+  <section class="wrap home-steps" aria-labelledby="steps-title">
+    <div class="steps-heading">
+      <p class="eyebrow">Your piece, your way</p>
+      <h2 id="steps-title">Order in three easy steps</h2>
+    </div>
+    <div class="steps-list">
+      <div>
+        <span>01</span>
+        <h3>Find your piece</h3>
+        <p>Pick a design and choose your size. Custom fit is welcome too.</p>
+      </div>
+      <div>
+        <span>02</span>
+        <h3>Send your bag</h3>
+        <p>Share your picks on WhatsApp and tell us how you like the fit.</p>
+      </div>
+      <div>
+        <span>03</span>
+        <h3>We make it yours</h3>
+        <p>We confirm the details and timing before you pay. Then we get stitching.</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap home-story">
+    <div class="story-image">
+      <img
+        src={local('/images/ivory-maxi.webp')}
+        alt="Handmade ivory crochet maxi dress"
+        loading="lazy"
+        width="555"
+        height="692"
+      />
+    </div>
+    <div class="story-copy">
+      <p class="eyebrow">A little more personal</p>
+      <h2>
+        From our hands <em>to yours.</em>
+      </h2>
+      <p>
+        Every piece starts with a conversation. Tell us how you like your fit, and we’ll take it from
+        there, stitch by stitch.
+      </p>
+      <a class="under" href={local('/our-story/')}>
+        Meet GiggleKnit <ArrowRight size={18} />
+      </a>
+    </div>
   </section>
 </Layout>
 <style>
@@ -515,6 +549,111 @@ const groups: [Collection, string][] = [
   @media (max-width: 760px) {
     :global(html[data-theme='dark']) .campaign:after {
       background: linear-gradient(#0003, transparent 55%);
+    }
+  }
+  .home-steps {
+    display: grid;
+    grid-template-columns: 0.85fr 2fr;
+    gap: clamp(24px, 4vw, 70px);
+    align-items: center;
+    margin-top: clamp(64px, 7vw, 120px);
+    padding: clamp(30px, 4vw, 64px);
+    border-radius: 24px;
+    color: #fff7f1;
+    background: radial-gradient(circle at 90% 0%, #812644, transparent 40%), #471128;
+  }
+  .home-steps .eyebrow {
+    color: #ffc6a6;
+  }
+  .home-steps h2 {
+    font-size: clamp(30px, 3vw, 52px);
+  }
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(18px, 2.3vw, 42px);
+  }
+  .steps-list > div {
+    border-top: 1px solid #ffffff56;
+    padding-top: 17px;
+  }
+  .steps-list span {
+    font: 500 30px/1 var(--serif);
+    color: #ffc994;
+  }
+  .steps-list h3 {
+    margin: 16px 0 8px;
+  }
+  .steps-list p {
+    font-size: 14px;
+    color: #f4dfe1;
+  }
+  .home-story {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) 1.15fr;
+    gap: clamp(32px, 8vw, 150px);
+    align-items: center;
+    padding-block: clamp(75px, 8vw, 140px);
+  }
+  .story-image {
+    max-height: 590px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e9d2b8;
+  }
+  .story-image img {
+    width: 100%;
+    height: 100%;
+    max-height: 590px;
+    object-fit: cover;
+  }
+  .story-copy {
+    max-width: 580px;
+  }
+  .story-copy h2 {
+    font-size: clamp(40px, 4.4vw, 76px);
+  }
+  .story-copy p:not(.eyebrow) {
+    max-width: 470px;
+    margin: 24px 0;
+    color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .home-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 620px) {
+    .home-steps {
+      border-radius: 18px;
+      padding: 28px 24px;
+    }
+    .steps-list {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .steps-list > div {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 0 12px;
+    }
+    .steps-list span {
+      grid-row: span 2;
+      font-size: 27px;
+    }
+    .steps-list h3 {
+      margin: 0 0 4px;
+    }
+    .home-story {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      padding-block: 65px;
+    }
+    .story-image {
+      height: 400px;
+    }
+    .story-copy h2 {
+      font-size: clamp(38px, 10vw, 58px);
     }
   }
 </style>
