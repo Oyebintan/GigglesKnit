@@ -42,12 +42,20 @@ const schema = [
   schema={items.length ? schema : []}
 >
   <section class="wrap section" data-collection={category || ''}>
-    <div class="between">
-      <div class="row title">
-        <h1>{name}</h1>
-        <span data-count>
-          {items.length} {items.length === 1 ? 'piece' : 'pieces'}
-        </span>
+    <div class="between collection-intro">
+      <div class="collection-lead">
+        <p class="eyebrow">The GiggleKnit edit</p>
+        <div class="row title">
+          <h1>{name}</h1>
+          <span data-count>
+            {items.length} {items.length === 1 ? 'piece' : 'pieces'}
+          </span>
+        </div>
+        <p class="collection-description">
+          {category
+            ? description
+            : 'Explore pieces made after you order, with room to make the fit your own.'}
+        </p>
       </div>
       <label class="row">
         <ArrowDownUp size={16} />
@@ -194,5 +202,81 @@ const schema = [
       font-size: 14px;
       padding: 10px 15px;
     }
+  }
+  .collection-intro {
+    align-items: end;
+    gap: 22px;
+    padding: clamp(25px, 3.5vw, 54px);
+    border: 1px solid #f1e1d9;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 91% 4%, #fff9f2 0, transparent 42%),
+      linear-gradient(130deg, #fbefec, #fff8f0);
+    box-shadow:
+      inset 0 1px #fff,
+      0 12px 35px #2b0e1d12;
+  }
+  .collection-lead {
+    max-width: 730px;
+  }
+  .collection-lead .eyebrow {
+    margin-bottom: 10px;
+  }
+  .collection-description {
+    max-width: 600px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .collection-intro label {
+    gap: 10px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    background: #fffaf7;
+    white-space: nowrap;
+  }
+  .filters {
+    margin-top: 25px;
+  }
+  .filters a {
+    background: #fffaf8;
+    box-shadow:
+      inset 0 1px #fff,
+      0 3px 10px #2b0e1d0a;
+  }
+  @media (max-width: 960px) {
+    .collection-intro {
+      align-items: start;
+    }
+    .collection-description {
+      font-size: 14px;
+    }
+    .collection-intro label {
+      max-width: 45%;
+    }
+  }
+  @media (max-width: 640px) {
+    .collection-intro {
+      display: block;
+      padding: 24px 21px;
+      border-radius: 18px;
+    }
+    .collection-intro label {
+      max-width: none;
+      width: max-content;
+      margin-top: 18px;
+    }
+    .filters {
+      margin-top: 17px;
+    }
+  }
+  :global(html[data-theme='dark']) .collection-intro {
+    background: var(--soft);
+    border-color: var(--line);
+  }
+  :global(html[data-theme='dark']) .collection-intro label,
+  :global(html[data-theme='dark']) .filters a {
+    background: var(--paper);
   }
 </style>

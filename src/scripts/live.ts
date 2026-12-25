@@ -33,6 +33,7 @@ function card(p: Product, i: number) {
   img.src = p.image;
   img.alt = p.name + ' in ' + p.color;
   get('.product-name', node).textContent = p.name;
+  get('.product-colour', node).textContent = p.color + (p.fit === 'unisex' ? ' · Unisex' : '');
   get('a span', node).textContent = money(p.price);
   get('.save', node).dataset.save = p.id;
   const quick = get('.quick-add', node);
@@ -138,6 +139,14 @@ function draw() {
     if (detail) get('[data-related]').hidden = !list.length;
     grid.replaceChildren(...list.map(card));
     grid.dispatchEvent(new Event('cataloguechange'));
+  }
+  const moreGrid = document.querySelector<HTMLElement>('.more-pieces .products');
+  if (moreGrid) {
+    const arrivals = selection('new-in');
+    const featured = (arrivals.length ? arrivals : products).slice(0, 4);
+    const remaining = products.filter((p) => !featured.some((shown) => shown.id === p.id));
+    get('.more-pieces').hidden = !remaining.length;
+    moreGrid.replaceChildren(...remaining.map(card));
   }
   for (const node of document.querySelectorAll<HTMLElement>('[data-feature]')) {
     const p = find(node.dataset.feature);

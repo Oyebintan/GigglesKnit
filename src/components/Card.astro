@@ -21,6 +21,10 @@ const { p, eager, heading: Heading } = Astro.props;
       />
     </div>
     <Heading class="product-name">{p.name}</Heading>
+    <p class="product-colour">
+      {p.color}
+      {p.fit === 'unisex' ? ' · Unisex' : ''}
+    </p>
     <span>{money(p.price)}</span>
   </a>
   <button

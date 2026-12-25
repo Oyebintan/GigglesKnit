@@ -131,10 +131,10 @@ test(
   async () => {
     const p = await pageAt(1280, '/', 'no-preference');
     assert.equal(
-      await p.evaluate(() =>
-        document.getAnimations().some((a) => a.effect?.getTiming().iterations === Infinity),
-      ),
-      false,
+      await p
+        .locator('.thread path')
+        .evaluate((element) => getComputedStyle(element).animationIterationCount),
+      'infinite',
     );
     if (daisy.id === 'daisy-set') await p.locator('.hotspot').first().click();
     else await p.goto(base + '/products/' + daisy.id + '/');

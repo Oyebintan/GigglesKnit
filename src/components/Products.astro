@@ -5,13 +5,16 @@ interface Props {
   items: Product[];
   eager?: boolean;
   heading?: 'h2' | 'h3';
+  withTemplate?: boolean;
 }
-const { items, eager, heading = 'h2' } = Astro.props;
+const { items, eager, heading = 'h2', withTemplate = true } = Astro.props;
 ---
 
-<template id="card-template">
-  <Card heading={heading} p={products[0]} />
-</template>
+{withTemplate && (
+  <template id="card-template">
+    <Card heading={heading} p={products[0]} />
+  </template>
+)}
 <div class="products">
   {items.map((p, i) => (
     <Card heading={heading} p={p} eager={eager && i < 4} />
