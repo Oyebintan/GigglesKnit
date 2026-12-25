@@ -187,11 +187,19 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
   await p.locator('[data-open=navigation]').click();
   await p.locator('#navigation a[href$="/shop/"]').click();
   await p.selectOption('#sort', '1');
+  await p.waitForFunction(
+    (price) => document.querySelector('.card')?.getAttribute('data-price') === price,
+    String(Math.min(...pricesInStore)),
+  );
   assert.equal(
     await p.locator('.card').first().getAttribute('data-price'),
     String(Math.min(...pricesInStore)),
   );
   await p.selectOption('#sort', '-1');
+  await p.waitForFunction(
+    (price) => document.querySelector('.card')?.getAttribute('data-price') === price,
+    String(Math.max(...pricesInStore)),
+  );
   assert.equal(
     await p.locator('.card').first().getAttribute('data-price'),
     String(Math.max(...pricesInStore)),
@@ -476,7 +484,7 @@ test('Instagram and WhatsApp are both reachable from customer care and the foote
     const instagram = contacts.getByRole('link', { name: 'Instagram @_sheisiteoluwa_' });
     assert(await instagram.isVisible());
     assert.equal(await instagram.getAttribute('href'), 'https://www.instagram.com/_sheisiteoluwa_/');
-    assert(await contacts.locator('a[href^="https://wa.me/2347017669954"]').isVisible());
+    assert(await contacts.locator('a[href^="https://wa.me/2347017669954"]').first().isVisible());
   }
   await p.close();
 });

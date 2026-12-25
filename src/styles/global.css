@@ -1609,8 +1609,10 @@ footer::before {
   opacity: 0.7;
 }
 .footer-contact {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
   margin-top: 24px;
 }
 .footer-contact a {
@@ -1714,11 +1716,6 @@ header .actions svg {
   width: 19px;
   height: 19px;
 }
-header #theme-toggle {
-  box-shadow:
-    inset 0 1px #fff,
-    0 2px 8px #2b0e1d0a;
-}
 .cta {
   box-shadow:
     inset 0 1px #ffffff80,
@@ -1733,17 +1730,16 @@ header #theme-toggle {
 #shop-menu div {
   box-shadow: 0 12px 28px #2b0e1d18;
 }
-.photo {
-  box-shadow: 0 7px 20px #2b0e1d12;
-}
 .card .save,
 .quick-add {
-  box-shadow:
-    inset 0 1px #fff,
-    0 4px 11px #2b0e1d13;
+  box-shadow: none;
+}
+.photo,
+#bag .line {
+  box-shadow: none;
 }
 .save:hover {
-  box-shadow: 0 6px 14px #2b0e1d1a;
+  box-shadow: none;
 }
 .quick-add {
   background: #efd6de;
@@ -1754,18 +1750,13 @@ header #theme-toggle {
   background: #8b2850;
   color: #fffaf7;
 }
-#bag .line {
-  box-shadow: 0 4px 12px #2b0e1d0e;
-}
 #total .cta {
   box-shadow:
     inset 0 1px #ffffff85,
     0 8px 18px #2b0e1d17;
 }
 .menu-feature {
-  box-shadow:
-    inset 0 1px #fff,
-    0 8px 20px #2b0e1d12;
+  box-shadow: none;
 }
 html[data-theme='dark'] header {
   background: var(--paper);

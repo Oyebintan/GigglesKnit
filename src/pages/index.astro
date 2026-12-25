@@ -705,9 +705,7 @@ const groups: [Collection, string][] = [
     color: var(--ink);
     background: linear-gradient(145deg, #fff8f2, #f8e8e7);
     border: 1px solid #f0ddda;
-    box-shadow:
-      inset 0 2px #fff,
-      0 13px 32px #2b0e1d0e;
+    box-shadow: inset 0 2px #fff;
   }
   .home-steps .eyebrow,
   .steps-list span {
@@ -720,7 +718,7 @@ const groups: [Collection, string][] = [
     color: var(--muted);
   }
   .story-image {
-    box-shadow: 0 12px 35px #2b0e1d12;
+    box-shadow: none;
   }
   :global(html[data-theme='dark']) .home-steps {
     background: var(--soft);
