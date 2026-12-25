@@ -20,6 +20,7 @@ function relativePath(path) {
   return path.slice(base.length);
 }
 const types = {
+  '.glb': 'model/gltf-binary',
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -63,7 +64,7 @@ before(async () => {
       '/usr/bin/chromium',
       'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     ].find((path) => existsSync(path));
-  browser = await chromium.launch({ executablePath });
+  browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
 });
 after(async () => {
   await browser?.close();
@@ -190,8 +191,10 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
   await p.locator('input[type=search]').fill(items[0].name);
   assert((await p.locator('#results a').count()) > 0);
   await p.locator('#results a').first().click();
+  await p.waitForLoadState('domcontentloaded');
   await p.locator('[data-open=navigation]').click();
   await p.locator('#navigation a[href$="/shop/"]').click();
+  await p.waitForLoadState('domcontentloaded');
   await p.selectOption('#sort', '1');
   await p.waitForFunction(
     (price) => document.querySelector('.card')?.getAttribute('data-price') === price,
@@ -211,6 +214,7 @@ test('mobile wishlist, search, categories and sorting with reduced motion', asyn
     String(Math.max(...pricesInStore)),
   );
   await p.locator('.filters a[href*="/collections/' + items[0].fit + '/"]').click();
+  await p.waitForLoadState('domcontentloaded');
   assert.equal(await p.locator('.card').count(), items.filter((p) => p.fit === items[0].fit).length);
   assert.equal(await p.locator('#sort').inputValue(), '-1');
   await p.reload();
@@ -413,6 +417,7 @@ test('open storefront sees new designs, price updates and removals before a buil
   await p.keyboard.press('Escape');
   await added.locator('a').click();
   await p.locator('.info h1', { hasText: 'Live Sample' }).waitFor();
+  assert(await p.locator('#view-design').isHidden());
   await p.locator('#purchase input[value=M]').check();
   await p.locator('#purchase button[type=submit]').click();
   await p.locator('#amount', { hasText: '₦17,000' }).waitFor();
@@ -494,3 +499,106 @@ test('Instagram and WhatsApp are both reachable from customer care and the foote
   }
   await p.close();
 });
+
+const previewItem = items.find((item) => !item.photo && existsSync('public/models/' + item.id + '.glb'));
+test(
+  'mobile 3D preview loads on demand and preserves the size and photo controls',
+  {
+    skip: !previewItem,
+  },
+  async () => {
+    const p = await pageAt(390, '/products/' + previewItem.id + '/');
+    assert.equal(
+      await p.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .some((r) => r.name.includes('model-viewer') || r.name.endsWith('.glb')),
+      ),
+      false,
+    );
+    await p.locator('#theme-toggle').click();
+    const size = p.locator('#purchase input').first();
+    await size.check();
+    await p.locator('#view-design').click();
+    const panel = p.locator('#design-viewer');
+    await panel.locator('[data-angle="0"]:enabled').waitFor({ timeout: 30000 });
+    const model = panel.locator('model-viewer');
+    assert.equal(await model.evaluate((m) => m.ar && m.cameraControls), true);
+    assert.equal(await model.evaluate((m) => m.src), base + '/models/' + previewItem.id + '.glb');
+    assert.equal(
+      await panel.locator('.request').getAttribute('href'),
+      await p.locator('.angle-request').getAttribute('href'),
+    );
+    for (const angle of [90, 180, 270, 0]) {
+      await panel.locator('[data-angle="' + angle + '"]').click();
+      await panel.locator('[data-angle="' + angle + '"][aria-pressed=true]').waitFor();
+    }
+    assert(await panel.evaluate((d) => d.scrollWidth <= d.clientWidth));
+    await p.keyboard.press('Escape');
+    await model.waitFor({ state: 'detached' });
+    assert(await size.isChecked());
+    await p.locator('.art').click();
+    assert(await p.locator('#zoom').isVisible());
+    await p.keyboard.press('Escape');
+    await p.locator('#view-design').click();
+    await panel.locator('[data-angle="0"]:enabled').waitFor({ timeout: 30000 });
+    await p.locator('.art img').evaluate((img) => {
+      img.src = img.src.replace(/[^/]+$/, 'studio.webp');
+    });
+    await panel.waitFor({ state: 'hidden' });
+    assert(await p.locator('#view-design').isHidden());
+    assert(await p.locator('.angle-request').isVisible());
+    await p.close();
+  },
+);
+
+test(
+  'mobile sizes and individual measurements survive checkout edits and reloads',
+  { skip: !daisy || !ruby },
+  async () => {
+    const p = await pageAt(360, '/products/' + ruby.id + '/');
+    const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'];
+    assert.deepEqual(
+      await p.locator('#purchase .sizes input').evaluateAll((nodes) => nodes.map((n) => n.value)),
+      ['One size', ...sizes],
+    );
+    await p.locator('#purchase [value=Custom]').check();
+    const head = p.locator('#purchase [data-measure]:visible');
+    assert.equal(await head.getAttribute('data-measure'), 'Head circumference');
+    await head.fill('56.5');
+    await p.locator('#purchase [type=submit]').click();
+    const message = async () =>
+      new URL(await p.locator('#checkout').getAttribute('href')).searchParams.get('text');
+    assert((await message()).includes('Head circumference 56.5 cm'));
+    await p.keyboard.press('Escape');
+    await p.goto(base + '/shop/');
+    await p.locator('[data-quick="' + daisy.id + '"]').click();
+    assert.deepEqual(
+      await p.locator('#quick .sizes input').evaluateAll((nodes) => nodes.map((n) => n.value)),
+      sizes,
+    );
+    await p.locator('#quick [value=M]').check();
+    await p.locator('#quick .fit-fields summary').click();
+    await p.locator('#quick [data-unit]').selectOption('in');
+    await p.locator('#quick [data-measure="Chest / bust"]').fill('37.5');
+    await p.locator('#quick [data-fit-notes]').fill('UK 12 & relaxed');
+    await p.locator('#quick [type=submit]').click();
+    assert((await message()).includes('Chest / bust 37.5 in, UK 12 & relaxed'));
+    await p.keyboard.press('Escape');
+    await p.locator('[data-quick="' + daisy.id + '"]').click();
+    assert.equal(await p.locator('#quick [data-fit-notes]').inputValue(), '');
+    await p.locator('#quick [value=M]').check();
+    await p.locator('#quick [type=submit]').click();
+    assert.equal(await p.locator('#lines .line').count(), 3);
+    await p.locator('.bag-fit summary').nth(1).click();
+    await p.locator('.bag-fit textarea').nth(1).fill('Waist 30 in');
+    await p.reload();
+    await p.locator('[data-open=bag]').click();
+    const order = await message();
+    assert(order.includes('Head circumference 56.5 cm'));
+    assert(order.includes('Waist 30 in'));
+    assert(!order.includes('UK 12'));
+    assert(await p.locator('#bag').evaluate((d) => d.scrollWidth <= d.clientWidth));
+    await p.close();
+  },
+);

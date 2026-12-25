@@ -52,12 +52,12 @@ export type Item = {
   fresh?: boolean;
 };
 const items: Item[] = catalog as Item[];
+const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'];
 export const makeProduct = (item: Item) => ({
   ...item,
   path: local('/products/' + item.id + '/'),
   image: local('/images/' + (item.photo ?? item.id + '.webp')),
-  sizes:
-    item.category === 'hats' ? ['One size', 'Custom'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom'],
+  sizes: item.category === 'hats' ? ['One size', ...sizes] : sizes,
 });
 export const products = items.map(makeProduct);
 export type Product = (typeof products)[number];

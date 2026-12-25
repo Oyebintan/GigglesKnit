@@ -19,7 +19,7 @@ Open <http://localhost:4321/>. The wishlist and bag use browser storage. The sta
 
 ## How ordering works
 
-1. Choose a size on a product page or in **Quick add**. The **Size guide** opens in place. Select **Custom** to discuss measurements.
+1. Choose a size on a product page or in **Quick add**. The **Size guide** opens in place. Select **Custom** to open the optional measurement fields. Fit notes are saved per item in the browser and included in the WhatsApp draft.
 2. Add the piece to the bag. Each size has a separate quantity and line total.
 3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, photo links, subtotal and a request to confirm delivery.
 4. The customer reviews and sends the draft. The seller checks prices, availability, fit, delivery and timing before taking payment.
@@ -27,6 +27,12 @@ Open <http://localhost:4321/>. The wishlist and bag use browser storage. The sta
 Use **Save order with photos** in the bag to download a JPEG and attach it in WhatsApp. Click-to-chat cannot attach files automatically.
 
 There is no payment processor, stock reservation or order database. The chat is the order channel. Check prices against the catalog because customers can edit WhatsApp drafts.
+
+## 3D and AR previews
+
+Open **3D & AR** on a product photo to rotate the mannequin or jump to either side or the back. **View in your space** appears on compatible devices over HTTPS. The models are illustrations based on the front photos. Unseen details and dimensions are estimates. Shoppers can request actual photos through the existing WhatsApp link.
+
+The viewer and model load only on request. Each original photo in `public/images` has a matching `.glb` in `public/models` with the same filename stem. New or replaced photos without a matching model keep the standard photo and zoom controls. To regenerate the original twelve models from the geometry and stitch patterns in `scripts/models`, run `node scripts/models/designs.mjs`.
 
 ## Edit the shop
 

@@ -1011,6 +1011,32 @@ html[data-theme='dark'] :focus-visible {
   margin: -8px 0 16px;
   color: var(--muted);
 }
+#bag .bag-fit {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.bag-fit summary {
+  display: flex;
+  justify-content: space-between;
+  min-height: 38px;
+  font-weight: 600;
+  color: var(--wine);
+  overflow-wrap: anywhere;
+}
+.bag-fit textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  resize: vertical;
+}
 #lines select {
   background: transparent;
   border: 0;

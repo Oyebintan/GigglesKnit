@@ -1,6 +1,7 @@
 ---
 import { local } from '../../path';
 import Layout from '../../layouts/Layout.astro';
+import DesignViewer from '../../components/DesignViewer.astro';
 import SizePicker from '../../components/SizePicker.astro';
 import Products from '../../components/Products.astro';
 import { products, collections, money, whatsapp } from '../../catalog';
@@ -96,16 +97,19 @@ const askAngles = whatsapp(
     </div>
     <div class="split">
       <div>
-        <button class="art" data-open="zoom" aria-label="Enlarge product image">
-          <img
-            src={p.image}
-            fetchpriority="high"
-            width="555"
-            height="692"
-            alt={p.name + ' in ' + p.color.toLowerCase()}
-          />
-          <ZoomIn />
-        </button>
+        <div class="product-photo">
+          <button class="art" data-open="zoom" aria-label="Enlarge product image">
+            <img
+              src={p.image}
+              fetchpriority="high"
+              width="555"
+              height="692"
+              alt={p.name + ' in ' + p.color.toLowerCase()}
+            />
+            <ZoomIn />
+          </button>
+          <DesignViewer />
+        </div>
         <a class="angle-request" href={askAngles}>
           Want to see the back? Ask for more photos <ArrowRight size={16} />
         </a>
@@ -201,7 +205,11 @@ const askAngles = whatsapp(
     position: sticky;
     top: 110px;
   }
+  .product-photo {
+    position: relative;
+  }
   .art {
+    display: block;
     width: 100%;
     position: relative;
     cursor: zoom-in;
@@ -324,8 +332,7 @@ const askAngles = whatsapp(
       display: block;
       margin-bottom: 50px;
     }
-    .art {
-      display: block;
+    .product-photo {
       max-width: max(280px, 38svh);
       margin-inline: auto;
     }

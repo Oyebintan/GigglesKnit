@@ -1,5 +1,5 @@
 ---
-import { Ruler } from '@lucide/astro';
+import { Ruler, ChevronDown } from '@lucide/astro';
 
 interface Props {
   sizes?: string[];
@@ -22,7 +22,107 @@ const { sizes } = Astro.props;
   ))}
 </div>
 <p class="custom">We’ll confirm your measurements and any price adjustment on WhatsApp.</p>
+<details class="fit-fields">
+  <summary>
+    Body measurements (optional) <ChevronDown size={17} />
+  </summary>
+  <div class="fit-panel">
+    <label class="between">
+      Unit
+      <select data-unit>
+        <option value="cm">Centimetres (cm)</option>
+        <option value="in">Inches (in)</option>
+      </select>
+    </label>
+    <div class="fit-grid">
+      {['Head circumference', 'Chest / bust', 'Underbust', 'Waist', 'Hips', 'Length'].map((field) => (
+        <label hidden>
+          {field}
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0.01"
+            max="999"
+            step="any"
+            autocomplete="off"
+            data-measure={field}
+          />
+        </label>
+      ))}
+    </div>
+    <label>
+      Usual size or fit notes
+      <textarea
+        data-fit-notes
+        maxlength="120"
+        rows="2"
+        autocomplete="off"
+        placeholder="e.g. UK 12, relaxed fit"
+      ></textarea>
+    </label>
+    <small>
+      Only fill in what you know. Saved with your bag on this device and included in your WhatsApp draft.
+    </small>
+  </div>
+</details>
 <style>
+  .fit-fields {
+    margin: -8px 0 18px;
+    font-size: 14px;
+  }
+  .fit-fields summary {
+    color: var(--wine);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 650;
+    min-height: 42px;
+  }
+  .fit-panel {
+    background: var(--soft);
+    padding: 14px;
+    border-radius: 14px;
+    display: grid;
+    gap: 12px;
+  }
+  .fit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .fit-grid label:first-child {
+    grid-column: 1 / -1;
+  }
+  .fit-panel label {
+    font-weight: 550;
+    min-width: 0;
+  }
+  .fit-panel select,
+  .fit-panel input,
+  .fit-panel textarea {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    padding: 9px;
+    max-width: 80%;
+  }
+  .fit-panel input,
+  .fit-panel textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 5px;
+    resize: vertical;
+  }
+  .fit-panel small {
+    color: var(--muted);
+    line-height: 1.5;
+    font-size: 13px;
+  }
+
   .under {
     font-size: 14px;
     gap: 6px;

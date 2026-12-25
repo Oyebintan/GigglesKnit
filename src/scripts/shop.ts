@@ -7,14 +7,15 @@ const all = (selector: string) => document.querySelectorAll<HTMLElement>(selecto
 const indexProducts = () => new Map(products.map((p) => [p.id, p]));
 let productMap = indexProducts();
 const byId = (id: string) => productMap.get(id);
-type Line = { id: string; size: string; qty: number };
+type Line = { id: string; size: string; qty: number; fit?: string };
 function isLine(value: unknown): value is Line {
   if (!value || typeof value !== 'object') return false;
-  const { id, size, qty } = value as Partial<Line>;
+  const { id, size, qty, fit } = value as Partial<Line>;
   return (
     typeof id === 'string' &&
     typeof size === 'string' &&
     !!byId(id)?.sizes.includes(size) &&
+    (fit === undefined || (typeof fit === 'string' && fit.length <= 360)) &&
     typeof qty === 'number' &&
     Number.isSafeInteger(qty) &&
     qty > 0
@@ -103,14 +104,11 @@ function renderBag() {
   lines.replaceChildren();
   let sum = 0,
     count = 0;
-  const message = ['Hi GiggleKnit! I’d like to order:'];
   cart.forEach((line, index) => {
     const p = byId(line.id)!;
     const amount = p.price * line.qty;
     sum += amount;
     count += line.qty;
-    message.push(line.qty + ' × ' + p.name + ' (' + line.size + ') — ' + money(amount));
-    message.push('Photo: ' + new URL(p.image, location.origin).href);
     const row = el<HTMLTemplateElement>('#cart-line').content.cloneNode(true) as DocumentFragment;
     row.querySelectorAll('a').forEach((link) => (link.href = p.path));
     const image = el<HTMLImageElement>('img', row);
@@ -123,7 +121,8 @@ function renderBag() {
     sizes.replaceChildren(...p.sizes.map((size) => new Option(size, size, false, size === line.size)));
     sizes.onchange = () => {
       const existing = cart.find(
-        (item) => item.id === p.id && item.size === sizes.value && item !== line,
+        (item) =>
+          item.id === p.id && item.size === sizes.value && item.fit === line.fit && item !== line,
       );
       if (existing) {
         existing.qty += line.qty;
@@ -133,7 +132,20 @@ function renderBag() {
       renderBag();
       lines.children[cart.indexOf(existing || line)]?.querySelector('select')?.focus();
     };
-    el('span', row).textContent = String(line.qty);
+    const fit = el<HTMLTextAreaElement>('.bag-fit textarea', row);
+    const summary = el('.bag-fit summary span', row);
+    const showFit = () => {
+      summary.textContent = line.fit ? 'Fit · ' + line.fit : 'Add measurements';
+    };
+    fit.value = line.fit ?? '';
+    showFit();
+    fit.oninput = () => {
+      line.fit = fit.value.replace(/\s+/g, ' ').trim() || undefined;
+      showFit();
+      record('cart', cart);
+      updateCheckout(sum);
+    };
+    el('.qty span', row).textContent = String(line.qty);
     el('b', row).textContent = money(amount);
     row.querySelectorAll('button').forEach((b) => {
       const change = Number(b.dataset.change);
@@ -163,6 +175,18 @@ function renderBag() {
   el('#empty-bag').hidden = !!count;
   el('#total').hidden = !count;
   el('#bag-next').hidden = !count;
+  updateCheckout(sum);
+}
+function updateCheckout(sum: number) {
+  const message = ['Hi GiggleKnit! I’d like to order:'];
+  for (const line of cart) {
+    const p = byId(line.id)!;
+    const amount = p.price * line.qty;
+
+    message.push(line.qty + ' × ' + p.name + ' (' + line.size + ') — ' + money(amount));
+    if (line.fit) message.push('Measurements: ' + line.fit);
+    message.push('Photo: ' + new URL(p.image, location.origin).href);
+  }
   message.push(
     '',
     'Subtotal: ' + money(sum),
@@ -170,9 +194,52 @@ function renderBag() {
   );
   el<HTMLAnchorElement>('#checkout').href = whatsapp(message.join('\n'));
 }
+const fieldsByCategory = {
+  hats: ['Head circumference'],
+  tops: ['Chest / bust', 'Waist', 'Length'],
+  dresses: ['Chest / bust', 'Waist', 'Hips', 'Length'],
+  bikinis: ['Chest / bust', 'Underbust', 'Waist', 'Hips'],
+};
+function configureFit(form: HTMLFormElement, product: Product) {
+  const details = el<HTMLDetailsElement>('.fit-fields', form);
+  const key = product.id + '/' + product.category;
+  if (details.dataset.fit === key) return;
+  details.dataset.fit = key;
+  details.open = false;
+  const unit = el<HTMLSelectElement>('[data-unit]', details);
+  unit.value = 'cm';
+  const notes = el<HTMLTextAreaElement>('[data-fit-notes]', details);
+  notes.value = '';
+  notes.placeholder =
+    product.category === 'hats'
+      ? 'e.g. Snug fit'
+      : product.category === 'bikinis'
+        ? 'e.g. Top M, bottom L'
+        : 'e.g. UK 12, relaxed fit';
+  for (const input of details.querySelectorAll<HTMLInputElement>('[data-measure]')) {
+    input.value = '';
+    input.disabled = !fieldsByCategory[product.category].includes(input.dataset.measure!);
+    input.closest('label')!.hidden = input.disabled;
+    input.oninvalid = () => {
+      details.open = true;
+    };
+  }
+}
+function readFit(form: HTMLFormElement) {
+  const unit = el<HTMLSelectElement>('[data-unit]', form).value;
+  const measurements = [...form.querySelectorAll<HTMLInputElement>('[data-measure]:enabled')]
+    .filter((input) => input.value)
+    .map((input) => input.dataset.measure + ' ' + input.valueAsNumber + ' ' + unit);
+  const note = el<HTMLTextAreaElement>('[data-fit-notes]', form).value.trim();
+  if (note) measurements.push(note);
+  return measurements.join(', ').replace(/\s+/g, ' ').slice(0, 360);
+}
+
 const quick = el<HTMLDialogElement>('#quick');
 const quickForm = el<HTMLFormElement>('#quick-form');
 function fillQuick(p: Product) {
+  if (!quick.open) delete el('.fit-fields', quickForm).dataset.fit;
+  configureFit(quickForm, p);
   quickForm.dataset.product = p.id;
   el('#quick-name').textContent = p.name;
   el('#quick-price').textContent = money(p.price);
@@ -187,23 +254,40 @@ document.addEventListener('click', (event) => {
   quick.showModal();
   quick.scrollTop = 0;
 });
-document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) =>
+const purchase = document.querySelector<HTMLFormElement>('#purchase');
+function refreshFit() {
+  if (!purchase) return;
+  const product = byId(purchase.dataset.product!);
+  if (product) configureFit(purchase, product);
+}
+refreshFit();
+document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) => {
+  form.addEventListener('change', (event) => {
+    if (
+      event.target instanceof HTMLInputElement &&
+      event.target.name === 'size' &&
+      event.target.value === 'Custom'
+    ) {
+      el<HTMLDetailsElement>('.fit-fields', form).open = true;
+    }
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
     const size = String(new FormData(form).get('size'));
     const id = form.dataset.product!;
     if (!byId(id)?.sizes.includes(size)) return;
-    let added = cart.findIndex((item) => item.id === id && item.size === size);
+    const fit = readFit(form) || undefined;
+    let added = cart.findIndex((item) => item.id === id && item.size === size && item.fit === fit);
     if (added !== -1) cart[added].qty++;
-    else added = cart.push({ id, size, qty: 1 }) - 1;
+    else added = cart.push({ id, size, qty: 1, fit }) - 1;
     record('cart', cart);
     renderBag();
     if (quick.open) quick.close();
     bag.showModal();
     el('#lines').children[added]?.scrollIntoView({ block: 'nearest' });
-  }),
-);
+  });
+});
 function restore() {
   saved = stored('saved').filter((id): id is string => typeof id === 'string' && productMap.has(id));
   cart = stored('cart').filter(isLine);
@@ -369,6 +453,7 @@ photoButton.onclick = async () => {
 
 watchCatalogue(() => {
   productMap = indexProducts();
+  refreshFit();
   searchIndex = indexSearch();
   if (quick.open) {
     const product = byId(quickForm.dataset.product!);

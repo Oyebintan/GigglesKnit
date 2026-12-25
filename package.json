@@ -22,12 +22,16 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/playfair-display": "^5.3.1",
+    "@google/model-viewer": "^4.4.0",
     "@lucide/astro": "^1.96.0",
     "@supabase/realtime-js": "^2.121.0",
-    "astro": "^7.5.3"
+    "astro": "^7.5.3",
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@gltf-transform/core": "^4.5.1",
+    "@types/node": "^24.19.5",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
