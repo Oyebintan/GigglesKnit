@@ -1170,17 +1170,20 @@ footer::before {
 }
 .foot-intro .eyebrow {
   color: #efb9a4;
+  margin-bottom: 20px;
 }
 .foot-intro h2 {
   font-size: clamp(36px, 3.5vw, 60px);
+  margin-bottom: 20px;
 }
 .foot-intro h2 em {
   color: #f89ab1;
 }
-.foot-intro > p:last-child {
-  margin-top: 17px;
+.foot-intro > p:not(.eyebrow):not(.footer-location) {
   color: #e8cfd0;
-  max-width: 340px;
+  max-width: 390px;
+  line-height: 1.7;
+  margin-bottom: 16px;
 }
 .footcols {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1637,7 +1640,7 @@ footer::before {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-  margin-top: 24px;
+  margin-top: 28px;
 }
 .footer-location {
   color: #fff4ec;
