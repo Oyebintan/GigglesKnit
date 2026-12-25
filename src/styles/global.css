@@ -1,4 +1,5 @@
 :root {
+  --error: #b3261e;
   --wine: #922044;
   --ink: #2e1822;
   --paper: #fffaf6;
@@ -475,6 +476,10 @@ dialog::backdrop {
   padding: 12px 20px;
   margin-bottom: 24px;
 }
+.searchbox input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .searchbox input {
   flex: 1;
   min-width: 0;
@@ -553,30 +558,43 @@ dialog::backdrop {
   width: 100%;
   gap: 10px;
 }
-#total .under,
-#order-photo {
+.bag-extras {
   display: flex;
-  margin: 12px auto 0;
-  min-height: 40px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.bag-extras button {
+  gap: 7px;
+  min-height: 44px;
   color: var(--wine);
   font-size: 14px;
   font-weight: 600;
 }
-#total .under {
-  margin-top: 0;
-  border: 0;
-  color: var(--muted);
+#bag-undo:has(button:not([hidden])) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--selected);
+  font-size: 14px;
+}
+#bag-undo button {
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--wine);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #total button:hover {
   text-decoration: underline;
 }
 #lines .line:last-child {
   border-bottom: none;
-}
-#order-photo {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 24px;
 }
 #photo-status:not(:empty) {
   display: block;
@@ -597,8 +615,8 @@ dialog::backdrop {
   margin-bottom: 0;
   font-size: 14px;
 }
-#clear-search {
-  margin-top: 10px;
+#no-results .menu-categories {
+  margin: 16px 0;
 }
 .browse-all {
   margin: 26px auto;
@@ -651,14 +669,14 @@ dialog::backdrop {
 }
 details.faq {
   border-bottom: 1px solid var(--line);
-  padding: 20px 0;
 }
 .faq summary {
+  padding-block: 20px;
   justify-content: space-between;
   font-weight: 600;
 }
 .faq p {
-  padding-top: 12px;
+  padding-bottom: 20px;
   color: var(--muted);
 }
 @media (max-width: 960px) {
@@ -871,11 +889,12 @@ html[data-theme='dark'] #theme-toggle svg:first-child {
 }
 html[data-theme='dark'] {
   color-scheme: dark;
+  --error: #ffb4a9;
   --paper: #211b20;
   --ink: #fff5ee;
-  --wine: #ffabc2;
-  --line: #503d48;
-  --soft: #30262e;
+  --wine: #f7a9bd;
+  --line: #4d3b45;
+  --soft: #2d232a;
   --selected: #523342;
   --muted: #d8c4cb;
   --berry: linear-gradient(108deg, #a3224a, #bd345b 70%, #cb4356);
@@ -897,7 +916,7 @@ html[data-theme='dark'] .intro:not(.wrap) {
 html[data-theme='dark'] :is(.copyright, header) {
   border-color: var(--line);
 }
-html[data-theme='dark'] :is(#count, #feedback, .skip) {
+html[data-theme='dark'] :is(#count, #feedback) {
   color: var(--paper);
 }
 html[data-theme='dark'] :is(.photo, .skip, #shop-menu div, dialog) {
@@ -1059,7 +1078,7 @@ html[data-theme='dark'] :focus-visible {
   border-bottom: 1px solid var(--line);
 }
 #bag .pane > div:first-child {
-  margin-bottom: 0;
+  margin-bottom: 14px;
 }
 .menurow[aria-current] {
   color: var(--wine);
@@ -1190,7 +1209,7 @@ footer::before {
   gap: clamp(18px, 3vw, 60px);
 }
 .footcols > div {
-  gap: 10px;
+  gap: 0;
 }
 .footcols h3 {
   font-size: 13px;
@@ -1200,6 +1219,7 @@ footer::before {
   margin: 2px 0 12px;
 }
 .footcols a {
+  padding-block: 5px;
   font-size: 14px;
   color: #fff3ed;
 }
@@ -1276,11 +1296,11 @@ html[data-theme='dark'] footer .eyebrow {
   margin: 5px 0 6px;
 }
 #bag .line button {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
 }
 #bag .qty {
-  width: 96px;
+  width: 122px;
 }
 #bag #lines .line:last-child {
   border: 1px solid #eee2dc;
@@ -1303,7 +1323,7 @@ html[data-theme='dark'] footer .eyebrow {
   line-height: 1.65;
 }
 #total {
-  background: #fbf7f2;
+  background: inherit;
   position: sticky;
   bottom: -24px;
   padding: 18px 0 24px;
@@ -1322,16 +1342,9 @@ html[data-theme='dark'] footer .eyebrow {
 #total .cta:hover {
   background: #175638;
 }
-#total .under {
-  color: var(--wine);
-}
-html[data-theme='dark'] #bag,
-html[data-theme='dark'] #total {
-  background: var(--paper);
-}
-html[data-theme='dark'] #bag .line,
+html[data-theme='dark'] #bag #lines .line,
 html[data-theme='dark'] #bag-next {
-  background: var(--soft);
+  background: var(--paper);
   border-color: var(--line);
 }
 
@@ -1532,6 +1545,7 @@ html[data-theme='dark'] #bag-next {
   font-size: 12px;
 }
 .menu-contact a {
+  padding-block: 8px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1543,7 +1557,10 @@ html[data-theme='dark'] #bag-next {
   color: var(--wine);
 }
 html[data-theme='dark'] .menu-contact {
-  background: var(--soft);
+  background: var(--paper);
+}
+html[data-theme='dark'] .menu-contact a {
+  color: #93d6b0;
 }
 @media (max-width: 380px) {
   #navigation .pane {
@@ -1651,6 +1668,7 @@ footer::before {
   color: #f3a0b9;
 }
 .footer-contact a {
+  padding-block: 5px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1712,7 +1730,7 @@ html[data-theme='dark'] .menu-feature {
   background: var(--soft);
 }
 html[data-theme='dark'] .menu-feature::after {
-  background: linear-gradient(90deg, var(--soft), #30262ed9 54%, transparent);
+  background: linear-gradient(90deg, var(--soft) 56%, transparent);
 }
 @media (max-width: 760px) {
   .product-colour {
@@ -1828,4 +1846,57 @@ html[data-theme='dark'] header {
   .bar .brand {
     font-size: clamp(19px, 5.4vw, 26px);
   }
+}
+
+html[data-theme='dark'] .card .save {
+  border-color: var(--line);
+}
+html[data-theme='dark'] .quick-add {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--wine);
+}
+html[data-theme='dark'] .quick-add:hover {
+  background: var(--wine);
+  color: var(--paper);
+}
+@media (max-width: 760px) {
+  /* Keep messages clear of the product page's buy bar. */
+  body:has(#buy-bar:not([hidden])) #feedback:not(:empty) {
+    bottom: 84px;
+  }
+}
+
+/* Dark theme: warm layers and soft edges instead of light-theme white highlights. */
+html[data-theme='dark'] header {
+  box-shadow: 0 7px 18px #0003;
+}
+html[data-theme='dark'] .notice {
+  background: #35232d;
+  color: #f3cdd5;
+  border-color: var(--line);
+}
+html[data-theme='dark'] .notice span {
+  color: var(--wine);
+}
+html[data-theme='dark'] .cta {
+  box-shadow:
+    inset 0 1px #ffffff26,
+    0 8px 20px #0003;
+}
+html[data-theme='dark'] .cta::after {
+  opacity: 0.1;
+}
+html[data-theme='dark'] .photo::after {
+  background: none;
+}
+html[data-theme='dark'] .qty,
+html[data-theme='dark'] .searchbox {
+  border-color: #846c78;
+}
+html[data-theme='dark'] footer {
+  background: radial-gradient(ellipse at 82% 8%, #3d2230 0, transparent 46%) var(--paper);
+}
+html[data-theme='dark'] footer::before {
+  background: var(--line);
 }

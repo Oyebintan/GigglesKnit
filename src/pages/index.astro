@@ -413,6 +413,7 @@ const brandNotes = [
     flex: none;
   }
   :global(html[data-theme='dark']) .review-grid blockquote {
+    border-color: var(--line);
     background: var(--soft);
   }
   @media (max-width: 900px) {
@@ -808,6 +809,9 @@ const brandNotes = [
       display: none;
     }
   }
+  :global(html[data-theme='dark']) .hero-reassurance {
+    color: var(--muted);
+  }
   :global(html[data-theme='dark']) .hero {
     background: var(--paper);
   }
@@ -978,6 +982,7 @@ const brandNotes = [
   :global(html[data-theme='dark']) .home-steps {
     background: var(--soft);
     border-color: var(--line);
+    box-shadow: none;
   }
   @media (max-width: 760px) {
     .home-steps {
@@ -1041,7 +1046,7 @@ const brandNotes = [
     color: var(--wine);
   }
   .more-pieces {
-    padding-block: clamp(50px, 5vw, 85px) 10px;
+    padding-block: clamp(50px, 5vw, 85px) clamp(44px, 5vw, 80px);
   }
   .more-pieces .heading {
     align-items: end;
@@ -1067,13 +1072,35 @@ const brandNotes = [
   .story-image img {
     height: 100%;
     max-height: none;
-    object-position: center 40%;
+    object-position: center 15%;
   }
   .story-copy h2 {
     font-size: clamp(35px, 3.7vw, 62px);
   }
   :global(html[data-theme='dark']) .groups a {
     background: var(--soft);
+    box-shadow: none;
+  }
+  :global(html[data-theme='dark']) .moving-pieces {
+    background: linear-gradient(100deg, #2c2028, #3a2630 48%, #2c2028);
+  }
+  :global(html[data-theme='dark']) .moving-note {
+    color: #f3cdd5;
+  }
+  :global(html[data-theme='dark']) .moving-note svg {
+    fill: #e9849c;
+  }
+  :global(html[data-theme='dark']) .hook-mark {
+    background: var(--selected);
+  }
+  :global(html[data-theme='dark']) .steps-list > div {
+    border-color: #75505f;
+  }
+  :global(html[data-theme='dark']) .hotspot {
+    box-shadow: 0 0 0 7px #211b2066;
+  }
+  :global(html[data-theme='dark']) .hotspot::after {
+    border-color: #ffffff66;
   }
   @media (max-width: 760px) {
     .groups a {
@@ -1102,6 +1129,7 @@ const brandNotes = [
       font-size: clamp(25px, 7vw, 36px);
     }
     .more-pieces .heading a {
+      flex: none;
       font-size: 12px;
     }
     .home-story {
@@ -1111,7 +1139,11 @@ const brandNotes = [
       padding-block: 50px;
     }
     .story-image {
-      height: 290px;
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .story-image img {
+      object-position: center 15%;
     }
     .story-copy {
       padding: 0;

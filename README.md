@@ -24,7 +24,7 @@ Open <http://localhost:4321/>. The wishlist and bag use browser storage. The sta
 3. Choose **Checkout on WhatsApp**. The link opens a draft with the products, sizes, quantities, photo links, subtotal and a request to confirm delivery.
 4. The customer reviews and sends the draft. The seller checks prices, availability, fit, delivery and timing before taking payment.
 
-Use **Save order with photos** in the bag to download a JPEG and attach it in WhatsApp. Click-to-chat cannot attach files automatically.
+Use **Save order image** in the bag to download a JPEG and attach it in WhatsApp. Click-to-chat cannot attach files automatically.
 
 There is no payment processor, stock reservation or order database. The chat is the order channel. Check prices against the catalog because customers can edit WhatsApp drafts.
 

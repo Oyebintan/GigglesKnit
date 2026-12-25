@@ -300,7 +300,15 @@ const support = [
         <p class="eyebrow" id="result-title" aria-live="polite"></p>
         <div id="results"></div>
         <div id="no-results" hidden>
-          <p>Try a different style or colour.</p>
+          <p>Try a different style or colour, or browse by piece.</p>
+          <div class="menu-categories">
+            {shopLinks.slice(1).map(([label, url]) => (
+              <a href={local(url)}>
+                {label}
+                <ArrowRight size={15} />
+              </a>
+            ))}
+          </div>
           <button class="under" type="button" id="clear-search">
             Clear search
           </button>
@@ -316,6 +324,12 @@ const support = [
           <h2 id="bag-title">Your bag</h2>
           <button data-close aria-label="Close bag">
             <X />
+          </button>
+        </div>
+        <div id="bag-undo" role="status">
+          <span></span>
+          <button type="button" hidden>
+            Undo
           </button>
         </div>
         <div id="lines"></div>
@@ -339,21 +353,18 @@ const support = [
             <strong>Subtotal</strong>
             <strong id="amount" aria-live="polite"></strong>
           </div>
-          <p>
-            Review and send your order in WhatsApp. We’ll confirm fit, delivery fees and timing before
-            payment.
-          </p>
+          <p>Delivery is extra. We’ll confirm the cost before you pay.</p>
           <a id="checkout" class="cta" target="_blank" rel="noopener noreferrer">
             <MessageCircle size={21} />
             Checkout on WhatsApp
           </a>
-          <button id="order-photo" class="row">
-            <Download size={17} /> Save order with photos
-          </button>
+          <div class="bag-extras">
+            <button id="order-photo">
+              <Download size={16} /> Save order image
+            </button>
+            <button data-close>Continue shopping</button>
+          </div>
           <small id="photo-status" role="status"></small>
-          <button data-close class="under">
-            Continue shopping
-          </button>
         </div>
       </div>
     </dialog>

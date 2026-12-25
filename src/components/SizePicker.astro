@@ -13,6 +13,7 @@ const { sizes } = Astro.props;
     <Ruler size={16} /> Size guide
   </button>
 </div>
+<p class="size-error" role="alert"></p>
 <div class="sizes" role="group" aria-label="Choose size">
   {sizes?.map((size) => (
     <label>
@@ -66,6 +67,12 @@ const { sizes } = Astro.props;
   </div>
 </details>
 <style>
+  .size-error:not(:empty) {
+    margin-top: 10px;
+    color: var(--error);
+    font-size: 14px;
+    font-weight: 600;
+  }
   .fit-fields {
     margin: -8px 0 18px;
     font-size: 14px;

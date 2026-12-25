@@ -98,6 +98,26 @@ document.addEventListener('click', (event) => {
   if (index !== -1) (visible[index + 1] ?? visible[index - 1] ?? el('#no-saved a')).focus();
 });
 const bag = el<HTMLDialogElement>('#bag');
+const undoButton = el<HTMLButtonElement>('#bag-undo button');
+let removed: { line: Line; index: number } | undefined;
+function offerUndo(next?: typeof removed) {
+  removed = next;
+  el('#bag-undo span').textContent = next ? (byId(next.line.id)?.name ?? 'Item') + ' removed' : '';
+  undoButton.hidden = !next;
+}
+undoButton.onclick = () => {
+  if (!removed) return;
+  const { line, index } = removed;
+  offerUndo();
+  if (!isLine(line)) return;
+  const same = cart.find((item) => item.id === line.id && item.size === line.size && item.fit === line.fit);
+  if (same) same.qty += line.qty;
+  else cart.splice(index, 0, line);
+  record('cart', cart);
+  renderBag();
+  el('#lines').children[cart.indexOf(same ?? line)]?.querySelector<HTMLElement>('.name')?.focus();
+};
+bag.addEventListener('close', () => offerUndo());
 function renderBag() {
   el('#photo-status').textContent = '';
   const lines = el('#lines');
@@ -153,6 +173,7 @@ function renderBag() {
       b.onclick = () => {
         if (change) line.qty += change;
         else cart.splice(index, 1);
+        offerUndo(change ? undefined : { line, index });
         record('cart', cart);
         renderBag();
         const focus = lines.children[Math.min(index, cart.length - 1)]?.querySelector<HTMLButtonElement>(
@@ -238,7 +259,10 @@ function readFit(form: HTMLFormElement) {
 const quick = el<HTMLDialogElement>('#quick');
 const quickForm = el<HTMLFormElement>('#quick-form');
 function fillQuick(p: Product) {
-  if (!quick.open) delete el('.fit-fields', quickForm).dataset.fit;
+  if (!quick.open) {
+    delete el('.fit-fields', quickForm).dataset.fit;
+    el('.size-error', quickForm).textContent = '';
+  }
   configureFit(quickForm, p);
   quickForm.dataset.product = p.id;
   el('#quick-name').textContent = p.name;
@@ -255,6 +279,39 @@ document.addEventListener('click', (event) => {
   quick.scrollTop = 0;
 });
 const purchase = document.querySelector<HTMLFormElement>('#purchase');
+function focusSizes(form: HTMLFormElement) {
+  const sizes = el('.sizes', form);
+  el('input', sizes).focus({ preventScroll: true });
+  sizes.scrollIntoView({ block: 'center' });
+}
+const buyBar = document.querySelector<HTMLElement>('#buy-bar');
+function refreshBuyBar() {
+  const product = byId(purchase?.dataset.product ?? '');
+  if (!buyBar || !purchase || !product) return;
+  el('strong', buyBar).textContent = product.name;
+  el('span', buyBar).textContent = money(product.price);
+  el('button', buyBar).textContent = new FormData(purchase).get('size') ? 'Add to bag' : 'Choose size';
+}
+if (buyBar && purchase) {
+  // Mobile only (see the page styles): stand in for the main button while it is off screen.
+  const covered = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) covered.add(target);
+      else covered.delete(target);
+    }
+    buyBar.hidden = covered.size > 0;
+  });
+  observer.observe(el('.buy', purchase));
+  observer.observe(el('body > footer'));
+  purchase.addEventListener('change', refreshBuyBar);
+  window.addEventListener('pageshow', refreshBuyBar);
+  el('button', buyBar).onclick = () => {
+    if (new FormData(purchase).get('size')) purchase.requestSubmit();
+    else focusSizes(purchase);
+  };
+  refreshBuyBar();
+}
 function refreshFit() {
   if (!purchase) return;
   const product = byId(purchase.dataset.product!);
@@ -262,7 +319,21 @@ function refreshFit() {
 }
 refreshFit();
 document.querySelectorAll<HTMLFormElement>('#purchase,#quick-form').forEach((form) => {
+  // Replace the browser's size popup with a message beside the choices.
+  form.addEventListener(
+    'invalid',
+    (event) => {
+      if (!(event.target instanceof HTMLInputElement) || event.target.name !== 'size') return;
+      event.preventDefault();
+      const error = el('.size-error', form);
+      if (!error.textContent) error.textContent = 'Choose a size to add this piece.';
+      focusSizes(form);
+    },
+    true,
+  );
   form.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.name === 'size')
+      el('.size-error', form).textContent = '';
     if (
       event.target instanceof HTMLInputElement &&
       event.target.name === 'size' &&
@@ -387,7 +458,7 @@ function search() {
 }
 input.oninput = search;
 
-el('[data-open="search"]').addEventListener('click', search);
+all('[data-open="search"]').forEach((button) => button.addEventListener('click', search));
 
 el('#clear-search').onclick = () => {
   input.value = '';
@@ -408,7 +479,14 @@ photoButton.onclick = async () => {
       size,
       img: el<HTMLImageElement>('#lines .line:nth-child(' + (i + 1) + ') img'),
     }));
-    await Promise.all(rows.map((r) => r.img.decode()));
+    // Drawing a cross-origin <img> blocks export, so read each photo as data instead.
+    const photos = await Promise.all(
+      rows.map(async ({ img }) => {
+        const response = await fetch(img.src);
+        if (!response.ok) throw Error();
+        return createImageBitmap(await response.blob());
+      }),
+    );
     const canvas = document.createElement('canvas');
     const height = 220 + rows.length * 206;
     const scale = Math.min(1, 8000 / height);
@@ -424,9 +502,10 @@ photoButton.onclick = async () => {
     ctx.font = '25px sans-serif';
     ctx.fillText('Order request', 690, 70);
     let sum = 0;
-    rows.forEach(({ p, img, qty, size }, i) => {
+    rows.forEach(({ p, qty, size }, i) => {
       const y = 115 + i * 206;
-      ctx.drawImage(img, 40, y, 148, 185);
+      ctx.drawImage(photos[i], 40, y, 148, 185);
+      photos[i].close();
       ctx.fillStyle = '#321926';
       ctx.font = 'bold 36px Georgia';
       ctx.fillText(p.name, 220, y + 52, 636);
@@ -457,6 +536,7 @@ photoButton.onclick = async () => {
 watchCatalogue(() => {
   productMap = indexProducts();
   refreshFit();
+  refreshBuyBar();
   searchIndex = indexSearch();
   if (quick.open) {
     const product = byId(quickForm.dataset.product!);

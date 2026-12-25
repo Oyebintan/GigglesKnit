@@ -430,6 +430,10 @@ test('open storefront sees new designs, price updates and removals before a buil
       .get('text')
       .includes('₦21,000'),
   );
+  // Newly uploaded photos come from another origin and must still export.
+  const download = p.waitForEvent('download');
+  await p.locator('#order-photo').click();
+  assert.equal((await download).suggestedFilename(), 'GiggleKnit-order.jpg');
   products = items;
   await refresh();
   await p.locator('#empty-bag').waitFor();
@@ -620,5 +624,82 @@ test('custom orders link to the shop inboxes on mobile', async () => {
   assert.equal(request.origin + request.pathname, 'https://wa.me/2347017669954');
   assert.match(request.searchParams.get('text'), /custom design/);
   assert(await p.locator('#custom-order').evaluate((d) => d.scrollWidth <= d.clientWidth));
+  await p.close();
+});
+
+test('mobile buy bar guides sizing and hides beside the main button', { skip: !daisy }, async () => {
+  const p = await pageAt(390, '/products/' + daisy.id + '/');
+  const bar = p.locator('#buy-bar');
+  await bar.waitFor();
+  assert.equal((await bar.locator('button').textContent()).trim(), 'Choose size');
+  await bar.locator('button').click();
+  assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('name')), 'size');
+  assert.equal(await p.locator('#bag').isVisible(), false);
+  await p.locator('#purchase .buy').scrollIntoViewIfNeeded();
+  await bar.waitFor({ state: 'hidden' });
+  await p.locator('#purchase [type=submit]').click();
+  const error = p.locator('#purchase .size-error');
+  assert.match(await error.textContent(), /Choose a size/);
+  await p.locator('#purchase input[value=M]').check();
+  assert.equal(await error.textContent(), '');
+  await p.evaluate(() => scrollTo(0, 0));
+  await bar.waitFor();
+  assert.equal(await bar.locator('button').textContent(), 'Add to bag');
+  await bar.locator('button').click();
+  assert.equal(await p.locator('#lines .line').count(), 1);
+  assert.equal(await p.locator('#lines select').inputValue(), 'M');
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 1280, height: 850 });
+  assert.equal(await bar.isVisible(), false);
+  await p.close();
+});
+
+test('removing a bag item can be undone with its size, quantity and fit', { skip: !daisy }, async () => {
+  const p = await pageAt(360, '/shop/');
+  const line = { id: daisy.id, size: 'L', qty: 3, fit: 'Waist 30 in' };
+  await p.evaluate((cart) => localStorage.setItem('giggle:cart', JSON.stringify(cart)), [line]);
+  await p.reload();
+  await p.locator('[data-open=bag]').click();
+  await p.locator('[data-change="0"]').click();
+  assert(await p.locator('#empty-bag').isVisible());
+  await p.locator('#bag-undo button').click();
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('giggle:cart'))), [line]);
+  assert.equal(await p.locator('#amount').textContent(), money(daisy.price * 3));
+  assert.equal(await p.locator('#bag-undo button').isVisible(), false);
+  await p.close();
+});
+
+test('dark mode text stays readable on the message strip, notice and skip link', async () => {
+  const p = await pageAt(390);
+  await p.locator('#theme-toggle').click();
+  for (const selector of ['.moving-note', '.notice span', '.skip']) {
+    const ratio = await p.locator(selector).first().evaluate((element) => {
+      const parse = (value) => value.match(/[\d.]+/g).map(Number);
+      const light = (rgb) => {
+        const [r, g, b] = rgb
+          .slice(0, 3)
+          .map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      let node = element;
+      let style = getComputedStyle(node);
+      while (style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') {
+        node = node.parentElement;
+        style = getComputedStyle(node);
+      }
+      const surfaces =
+        style.backgroundImage === 'none'
+          ? [style.backgroundColor]
+          : style.backgroundImage.match(/rgba?\([^)]*\)/g);
+      const text = light(parse(getComputedStyle(element).color));
+      return Math.min(
+        ...surfaces.map((surface) => {
+          const back = light(parse(surface));
+          return (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
+        }),
+      );
+    });
+    assert(ratio >= 4.5, selector + ' ' + ratio);
+  }
   await p.close();
 });

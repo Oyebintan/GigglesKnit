@@ -169,10 +169,19 @@ const askAngles = whatsapp(
         </details>
       </div>
     </div>
-    <CustomRequest />
-    <div data-related hidden={!related.length}>
+    <div class="related" data-related hidden={!related.length}>
       <h2>You may also like</h2>
       <Products heading="h3" items={related} />
+    </div>
+    <CustomRequest />
+    <div id="buy-bar" hidden>
+      <div>
+        <strong>{p.name}</strong>
+        <span>{money(p.price)}</span>
+      </div>
+      <button type="button" class="cta">
+        Choose size
+      </button>
     </div>
   </section>
   <dialog id="zoom" aria-label={p.name}>
@@ -192,6 +201,9 @@ const askAngles = whatsapp(
     padding: 28px 0;
     color: var(--muted);
     flex-wrap: wrap;
+  }
+  .crumbs a {
+    padding-block: 5px;
   }
   .crumbs a:hover {
     text-decoration: underline;
@@ -225,7 +237,8 @@ const askAngles = whatsapp(
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    margin-top: 13px;
+    margin-top: 7px;
+    padding-block: 6px;
     color: var(--wine);
     font-size: 14px;
     font-weight: 650;
@@ -267,6 +280,12 @@ const askAngles = whatsapp(
   }
   h2 {
     margin-bottom: 32px;
+  }
+  .related {
+    margin-bottom: clamp(48px, 6vw, 88px);
+  }
+  #buy-bar {
+    display: none;
   }
   .price {
     font-size: 23px;
@@ -323,10 +342,48 @@ const askAngles = whatsapp(
   :global(html[data-theme='dark']) .order-reassurance {
     background: var(--soft);
   }
+  :global(html[data-theme='dark']) .ask {
+    color: #93d6b0;
+    border-color: #55806a;
+  }
   :global(html[data-theme='dark']) .ask:hover {
     background: var(--soft);
   }
   @media (max-width: 760px) {
+    #buy-bar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 4.5vw;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -6px 20px #2b0e1d12;
+    }
+    #buy-bar > div {
+      min-width: 0;
+    }
+    #buy-bar strong {
+      display: block;
+      margin: 0;
+      overflow: hidden;
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #buy-bar span {
+      color: var(--wine);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    #buy-bar .cta {
+      flex: none;
+      min-height: 46px;
+      padding: 0 24px;
+    }
     .split > div:first-child {
       position: static;
     }
@@ -363,7 +420,7 @@ const askAngles = whatsapp(
       font-size: 21px;
     }
     .colour {
-      margin: 0 0 14px;
+      margin: 12px 0 18px;
     }
     .description {
       margin-top: 20px;

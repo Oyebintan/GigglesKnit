@@ -9,9 +9,23 @@ import { ArrowRight } from '@lucide/astro';
     <p class="eyebrow">404</p>
     <h1>Page not found</h1>
     <p>Try searching for a piece or browse the full collection.</p>
-    <br />
-    <a href={local('/shop/')} class="cta">
-      Shop collection <ArrowRight />
-    </a>
+    <div class="routes">
+      <a href={local('/shop/')} class="cta">
+        Shop collection <ArrowRight />
+      </a>
+      <button type="button" class="under" data-open="search" aria-haspopup="dialog">
+        Search pieces
+      </button>
+    </div>
   </div>
 </Layout>
+<style>
+  .routes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+    margin-top: 28px;
+  }
+</style>

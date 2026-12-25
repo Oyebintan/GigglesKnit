@@ -257,15 +257,35 @@ const schema = [
     }
   }
   @media (max-width: 640px) {
+    /* Keep the heading and sort on one row so products start higher. */
     .collection-intro {
-      display: block;
-      padding: 24px 21px;
-      border-radius: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px 12px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .collection-lead {
+      display: contents;
+    }
+    .collection-lead .eyebrow {
+      display: none;
+    }
+    .title {
+      gap: 2px;
+      align-items: start;
+    }
+    .collection-description {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin: 0;
+      line-height: 1.5;
     }
     .collection-intro label {
-      max-width: none;
-      width: max-content;
-      margin-top: 18px;
+      max-width: 46vw;
     }
     .filters {
       margin-top: 17px;
@@ -274,9 +294,20 @@ const schema = [
   :global(html[data-theme='dark']) .collection-intro {
     background: var(--soft);
     border-color: var(--line);
+    box-shadow: none;
   }
-  :global(html[data-theme='dark']) .collection-intro label,
-  :global(html[data-theme='dark']) .filters a {
+  :global(html[data-theme='dark']) .collection-intro label {
     background: var(--paper);
+  }
+  :global(html[data-theme='dark']) .filters a {
+    box-shadow: none;
+  }
+  :global(html[data-theme='dark']) .filters a:not([aria-current]) {
+    background: var(--paper);
+  }
+  @media (max-width: 640px) {
+    :global(html[data-theme='dark']) .collection-intro {
+      background: none;
+    }
   }
 </style>
